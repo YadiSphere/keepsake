@@ -399,3 +399,14 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Ignore node_modules in both subprojects
+/client/node_modules/
+/server/node_modules/
+
+# Ignore environment variables in the server
+/server/.env
+
+# Ignore upload folder in the server
+/server/uploads/
+
