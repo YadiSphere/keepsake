@@ -1,0 +1,22 @@
+{
+  "name": "projekt-webtech25",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Projekt Website für WebTech 2025",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YadiSphere/projekt-webtech25.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YadiSphere/projekt-webtech25/issues"
+  },
+  "homepage": "https://github.com/YadiSphere/projekt-webtech25#readme",
+  "license": "ISC"
+}
