@@ -1,0 +1,30 @@
+# minimal workflow
+
+name: CI
+
+on:
+  push:
+    branches: [ main ] #also possible to work in develop before megre it in main
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Node.js installieren
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Linting
+        run: npm run lint      
+
+      - name: Tests ausführen
+        run: npm test
