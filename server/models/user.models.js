@@ -4,21 +4,16 @@ const userSchema = new Schema({
   username: {
     type: String,
     required: true,
-    validate: {
-      validator: function(userName) {
-        return userName.length >= 3 && userName.length <= 20;
-      },
-     
-      message: props => //Creates a readable error message in which the problematic value is embedded.(try/catch code hast to be in CONTROLLER)
-        `${props.value} is not a valid username! Must be between 3 and 20 characters.` //
-    }
+    minlength: [3, 'Username must have at least 3 characters.'],
+    maxlength: [20, 'Username must have at most 20 characters.']
   },
   email: {
     type: String,
-    required: true
+    required: true,
+    match: [/^\S+@\S+\.\S+$/, 'Ungültige E-Mail-Adresse']
   }
 }, {
-  timestamps: true // automatically creates createedAt and updatedAt from user
+  timestamps: true
 });
 
 const UserModel = model('User', userSchema);
