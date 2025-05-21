@@ -1,7 +1,7 @@
 import { Schema, model } from 'mongoose';
+import bcrypt from 'bcrypt';
 
- bcrypt = require(bcrypt),
-  SALT_WORK_FACTOR = 10;
+const SALT_WORK_FACTOR = 10;
 
 const userSchema = new Schema({
   username: {
@@ -13,8 +13,10 @@ const userSchema = new Schema({
   },
   email: { 
     type: String,
+    required: true,
+    unique:true,
     match: [/^\S+@\S+\.\S+$/, 'Ungültige E-Mail-Adresse'],
-    default: ''
+    
   },
   password:{
     type: String,
@@ -27,7 +29,8 @@ const userSchema = new Schema({
 
 
 
-UserSchema.pre(save, function(next) {
+//Pre-Save Hoof for passwort-hashing
+userSchema.pre('save', function(next) {
     var user = this;
 
 // only hash the password if it has been modified (or is new)
@@ -49,7 +52,8 @@ bcrypt.genSalt(SALT_WORK_FACTOR, function(err, salt) {
 
 })
 
-UserSchema.methods.comparePassword = function(candidatePassword, cb) {
+//Method to compare password
+userSchema.methods.comparePassword = function(candidatePassword, cb)  {
     bcrypt.compare(candidatePassword, this.password, function(err, isMatch) {
         if (err) return cb(err);
         cb(null, isMatch);
