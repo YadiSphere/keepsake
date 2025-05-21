@@ -54,7 +54,7 @@ jobs:
 
       - name: Install Dependencies (client)
         working-directory: client
-        run: npm ci --workspace=client
+        run: npm ci
 
       - name: Lint Client
         working-directory: client
