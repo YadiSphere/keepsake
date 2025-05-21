@@ -28,7 +28,7 @@ jobs:
 
       - name: Install Dependencies (server)
         working-directory: server
-        run: npm ci --workspace=server
+        run: npm ci 
 
       - name: Lint Server
         working-directory: server
