@@ -6,6 +6,11 @@ dotenv.config();                  // ensures that process.env.MONGO_URI is set
 
 beforeAll(async () => {
   await mongoose.connect(process.env.MONGO_URI);  //  here ENV-Variable 
+}); 
+
+//Jest deletes all existing users before each test and the user can always be created again.
+beforeEach(async () => {
+  await UserModel.deleteMany({});
 });
 
 afterAll(async () => {
