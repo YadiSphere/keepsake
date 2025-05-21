@@ -1,18 +1,21 @@
+import globals from "globals";
+
 export default [
   {
-    files: ['**/*.js'],
+    files: ["**/*.js"],
+
     languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module'
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: {
+        ...globals.node
+      }
     },
-    env: {
-      node: true,
-      es2021: true
-    },
+
     rules: {
-    
-      'no-unused-vars': 'warn',
-      'no-console': 'off'
+      "no-unused-vars": "warn",
+      "no-console": "off"
     }
   }
 ];
+
