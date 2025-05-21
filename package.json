@@ -18,5 +18,8 @@
     "url": "https://github.com/YadiSphere/projekt-webtech25/issues"
   },
   "homepage": "https://github.com/YadiSphere/projekt-webtech25#readme",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "eslint": "^9.27.0"
+  }
 }

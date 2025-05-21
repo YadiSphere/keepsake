@@ -10,6 +10,12 @@ jobs:
   build-server:
     name: Build & Test Server
     runs-on: ubuntu-latest
+
+    env:
+      MONGO_URI: ${{ secrets.MONGO_URI}}
+
+
+
     steps:
       - name: Checkout
         uses: actions/checkout@v3
@@ -22,15 +28,15 @@ jobs:
 
       - name: Install Dependencies (server)
         working-directory: server
-        run: npm ci
+        run: npm ci --workspace=server
 
       - name: Lint Server
         working-directory: server
-        run: npm run lint
+        run: npm run lint --workspace=server
 
       - name: Test Server
         working-directory: server
-        run: npm test
+        run: npm test --workspace=server
 
   build-client:
     name: Build & Test Client
@@ -48,16 +54,16 @@ jobs:
 
       - name: Install Dependencies (client)
         working-directory: client
-        run: npm ci
+        run: npm ci --workspace=client
 
       - name: Lint Client
         working-directory: client
-        run: npm run lint
+        run: npm run lint --workspace=client
 
       - name: Build Client
         working-directory: client
-        run: npm run build
+        run: npm run build --workspace=client
 
       - name: Test Client
         working-directory: client
-        run: npm test
+        run: npm test --workspace=client
