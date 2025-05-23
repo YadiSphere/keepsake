@@ -1,8 +1,8 @@
 import { Schema, model } from 'mongoose';
 
 const entrySchema= new Schema({
-    userId:{
-        type: Schema.Type.ObjectID,
+    user:{
+        type: Schema.Types.ObjectID,
         ref: 'User',
         required: true,
     },
