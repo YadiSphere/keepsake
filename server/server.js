@@ -24,7 +24,7 @@ try {
 const app = express();
 app.use(express.json());
 
-// definerouts here
+// define routs here
 
 app.get('/', (req, res) => res.send('Hello World!')); // Smoke-Endpoint(placeholder)- as long I don't have defined Endpoints, it helps to test whether Express actually answers requests
 
