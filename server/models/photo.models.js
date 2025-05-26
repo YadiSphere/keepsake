@@ -1,5 +1,8 @@
+import { Schema, model } from 'mongoose'
+
+
 const photoSchema = new Schema({
-  entryId: {
+  entry: {
     type: Schema.Types.ObjectId,
     ref: 'Entry',
     required: true

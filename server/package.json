@@ -4,6 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+     "seed": "node seed/seed.js",
     "dev": "nodemon server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "start": "node server.js",

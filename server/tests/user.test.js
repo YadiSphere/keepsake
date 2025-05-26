@@ -30,7 +30,7 @@ describe('UserModel', () => {
     // Create call with the real values
     const user = await UserModel.create(userData);
 
-    // 3) Assertions
+    // Assertions
     expect(user).toBeDefined();
     expect(user.username).toBe(userData.username);
     expect(user.email).toBe(userData.email);
