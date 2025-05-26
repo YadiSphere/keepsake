@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import UserModel from '../models/user.models.js'; 
+import EntryModel from '../models/entry.models.js';
+import PhotoModel from '../models/photo.models.js';
 
 dotenv.config();                  // ensures that process.env.MONGO_URI is set
 
@@ -10,8 +12,11 @@ beforeAll(async () => {
 
 //Jest deletes all existing users before each test and the user can always be created again.
 beforeEach(async () => {
-  await UserModel.deleteMany({});
-});
+  await UserModel.deleteMany();
+  await EntryModel.deleteMany();
+  await PhotoModel.deleteMany();  
+  })
+;
 
 afterAll(async () => {
   await mongoose.disconnect();
