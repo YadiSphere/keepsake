@@ -4,7 +4,7 @@ import UserModel from '../models/user.models.js';
 const route = Router();
 
 
-// GET /users
+// GET /user
 route.get('/', async (req, res, next) => {
   try {
     const users = await UserModel.find(); //Gets all user documents from the database
@@ -12,7 +12,7 @@ route.get('/', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// POST /users
+// POST /user
 route.post('/', async (req, res, next) => {
   try {
     const user = await UserModel.create(req.body); //create new User in DB

@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
+import bcrypt from 'bcrypt';
 import UserModel  from '../models/user.models.js';
 import EntryModel from '../models/entry.models.js';
 import PhotoModel from '../models/photo.models.js';
@@ -46,22 +46,25 @@ async function seed() {
       const hash  = await bcrypt.hash(u.password, salt);
 
       await UserModel.updateOne(
-        { username: u.username,     // search for existing username
-         $setOnInsert: u,         // only set the fields when inserting
-        password: hash,
-         upsert: true }             // insert if not exists
+        { username: u.username},     // search for existing username
+        { 
+          $setOnInsert: {
+          username: u.username, 
+          email: u.email,              
+          password: hash
+         }
+        },
+          {upsert: true }             // insert if not exists
       );
 
-  /*await UserModel.deleteMany();
-  await EntryModel.deleteMany();
-  await PhotoModel.deleteMany();*/
+    }
+    
+
  
- }
- 
-  
  const createdUsers = await UserModel.find({
       username: { $in: users.map(u => u.username) }
     });
+  
 
   //set ID for entries
    const lou = createdUsers.find(u => u.username === 'lou');
@@ -75,14 +78,14 @@ async function seed() {
         { upsert: true }
       );
     }
+
     const createdEntries = await EntryModel.find({
       textContent: { $in: entries.map(e => e.textContent) }
     });
 
     //set ID for Photo
     photos[0].entry = createdEntries.find(en => 
-      en.textContent === entries[0].textContent
-    )._id;
+      en.textContent === entries[0].textContent)._id;
 
     // insert photo
     for (const p of photos) {
@@ -93,16 +96,20 @@ async function seed() {
       );
     }
 
+ 
 console.log(' Database seeded');
   } catch (err) {
     console.error('Seeding error:', err);
     process.exit(1);
   } finally {
 
-    // 9) close DB connection
+    // close DB connection
     await mongoose.disconnect();
+    console.log('Disconncted');
   }
 }
 
+
 // Call up seed function
 seed();
+
