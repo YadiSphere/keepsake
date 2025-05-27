@@ -39,6 +39,7 @@ async function seed() {
  try{ await mongoose.connect(process.env.MONGO_URI);  
   console.log('Connected to MongoDB');
 
+
   // insert user if not available
     for (const u of users) {
       // Password hashing
@@ -50,8 +51,10 @@ async function seed() {
         { 
           $setOnInsert: {
           username: u.username, 
-          email: u.email,              
+          email: u.email, 
+          $set:{             
           password: hash
+           }
          }
         },
           {upsert: true }             // insert if not exists
@@ -74,7 +77,11 @@ async function seed() {
     for (const e of entries) {
       await EntryModel.updateOne(
         { user: e.user, textContent: e.textContent },    
-        { $setOnInsert: { user: e.user, travelDate: e.travelDate, textContent: e.textContent } },
+        { $setOnInsert: { 
+          user: e.user, 
+          travelDate: e.travelDate, 
+          textContent: e.textContent }
+         },
         { upsert: true }
       );
     }
@@ -112,4 +119,3 @@ console.log(' Database seeded');
 
 // Call up seed function
 seed();
-
