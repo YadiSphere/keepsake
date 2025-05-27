@@ -1,6 +1,8 @@
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import express from 'express';
+import userRoutes from './routes/user.routes.js';
+
 
 dotenv.config(); // loads .env 
 

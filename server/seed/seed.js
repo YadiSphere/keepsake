@@ -1,9 +1,11 @@
 import mongoose from 'mongoose';
+import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
 import UserModel  from '../models/user.models.js';
 import EntryModel from '../models/entry.models.js';
 import PhotoModel from '../models/photo.models.js';
 
+const SALT_WORK_FACTOR = 10;
 dotenv.config();
 
 // example Data
@@ -39,10 +41,15 @@ async function seed() {
 
   // insert user if not available
     for (const u of users) {
+      // Password hashing
+      const salt  = await bcrypt.genSalt(SALT_WORK_FACTOR);
+      const hash  = await bcrypt.hash(u.password, salt);
+
       await UserModel.updateOne(
-        { username: u.username },     // search for existing username
-        { $setOnInsert: u },         // only set the fields when inserting
-        { upsert: true }             // insert if not exists
+        { username: u.username,     // search for existing username
+         $setOnInsert: u,         // only set the fields when inserting
+        password: hash,
+         upsert: true }             // insert if not exists
       );
 
   /*await UserModel.deleteMany();
