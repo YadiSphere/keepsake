@@ -8,7 +8,7 @@ dotenv.config(); // loads .env
 
 const uri = process.env.MONGO_URI;
 if (!uri) {
-  console.error(' MONGO_URI fehlt in .env');
+  console.error(' missing MONGO_URI  in .env');
   process.exit(1);
 }
 
@@ -16,9 +16,9 @@ if (!uri) {
   //  DB- Connection (with Top-Level Await in ESM)
 try {
   await mongoose.connect(uri);
-  console.log('Mit MongoDB verbunden');
+  console.log('Connected with MongoDB ');
 } catch (err) {
-  console.error('MongoDB-Fehler:', err);
+  console.error('MongoDB- Error:', err);
 }
 
 
