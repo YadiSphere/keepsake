@@ -8,6 +8,8 @@ import PhotoModel from '../models/photo.models.js';
 const SALT_WORK_FACTOR = 10;
 dotenv.config();
 
+
+
 // example Data
 const users = [
   { username: 'ziggy', 
@@ -51,10 +53,9 @@ async function seed() {
         { 
           $setOnInsert: {
           username: u.username, 
-          email: u.email, 
-          $set:{             
+          email: u.email,              
           password: hash
-           }
+           
          }
         },
           {upsert: true }             // insert if not exists

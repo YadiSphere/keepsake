@@ -1,6 +1,6 @@
+import express from 'express';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-import express from 'express';
 import userRoutes from './routes/user.routes.js';
 
 
@@ -24,18 +24,30 @@ try {
 
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // define routs here
 app.use('/users',  userRoutes);
-
-app.get('/', (req, res) => res.send('Hello World!')); // Smoke-Endpoint(placeholder)- as long I don't have defined Endpoints, it helps to test whether Express actually answers requests
 
 
 // Error middleware - simple Catch-All
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(err.status || 500).json({ message: err.message });
+
+   // Mongoose throws ValidationError-> 400
+  if (err.name === 'ValidationError') {
+    // collect all field errors and send it back as a JSON alle Feld-Fehler und schicke sie im JSON zurück
+    const messages = Object.values(err.errors).map(e => e.message);
+    return res.status(400).json({ 
+      message: 'Validation failed', 
+      errors: messages });
+  }
+
+  res.status(err.status || 500).json({
+     message: err.message });
 });
+
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server läuft auf Port ${PORT}`));
