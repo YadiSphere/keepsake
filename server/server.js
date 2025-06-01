@@ -2,6 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import userRoutes from './routes/user.routes.js';
+import authRoutes from './routes/auth.routes.js';
 
 
 dotenv.config(); // loads .env 
@@ -27,21 +28,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // define routs here
-app.use('/users',  userRoutes);
+app.use('/users',  userRoutes); 
+app.use('/auth', authRoutes)
 
 
 // Error middleware - simple Catch-All
 app.use((err, req, res, next) => {
   console.error(err);
 
-   // Mongoose throws ValidationError-> 400
-  if (err.name === 'ValidationError') {
-    // collect all field errors and send it back as a JSON alle Feld-Fehler und schicke sie im JSON zurück
-    const messages = Object.values(err.errors).map(e => e.message);
-    return res.status(400).json({ 
-      message: 'Validation failed', 
-      errors: messages });
-  }
 
   res.status(err.status || 500).json({
      message: err.message });
