@@ -27,7 +27,7 @@ export async function createUser(data) {
     throw err;
   }
   if (username.length < 3 || username.length > 20) {
-    const err = new Error('Username must be 3-20 characters long'.);
+    const err = new Error('Username must be 3-20 characters long.');
     err.status = 400;
     throw err;
   }
@@ -46,7 +46,7 @@ export async function createUser(data) {
     const err = new Error('Username or e-mail already taken.');
     err.status = 409;
     throw err;
-  }
+  } 
 
   // hashing password
   const salt = await bcrypt.genSalt(SALT_ROUNDS);
