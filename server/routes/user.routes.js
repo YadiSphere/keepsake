@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import UserModel from '../models/user.models.js';
 
-const route = Router();
+const router = Router();
 
 /*
  * GET/users
@@ -21,5 +21,5 @@ router.get('/', async (req, res, next) => {
 
 
 
-export default route;
+export default router;
 

@@ -1,19 +1,19 @@
 import { Router } from 'express';
 import { createUser,loginUser } from '../services/user.service.js';
 
-const route = Router();
+const router = Router();
 
 /**
  * POST /auth/registration
  * - creataes new User via createUser()
- * - delivers token and basic-user-inormations
+ * - delivers basic-user-inormations
  */
 
 // POST /registration
-route.post('/registration', async (req, res, next) => {
+router.post('/registration', async (req, res, next) => {
    try {
-    const { user, token } = await createUser(req.body);
-    return res.status(201).json({ user, token });// status(201)->success, new object created  + status(201)->success, new object created 
+    const { user} = await createUser(req.body);
+    return res.status(201).json({  message: 'User successfully registered', user });// status(201)->success, new object created  + status(201)->success, new object created 
 
   } catch (err) { next(err); } //Error-Handling- directs to middleware
 });
@@ -32,4 +32,4 @@ router.post('/login', async (req, res) => {
   }
 });
 
-export default route;
+export default router;

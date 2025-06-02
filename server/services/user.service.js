@@ -11,10 +11,8 @@ const JWT_SECRET = process.env.JWT_SECRET;
  * - checks dublikate (username or email)
  * - Hashs password
  * - saves the user in MongoDB
- * - creates JWT-Token
- *
- * @param {{ username: string, email: string, password: string }} data
- * @returns {Promise<{ user: { _id, username, email }, token: string }>}
+* @param {{ username: string, email: string, password: string }} data
+ * @returns {Promise<{ user: { _id, username, email } }>}
  * @throws {Error} for vaidation or Database Error
  */
 export async function createUser(data) {
@@ -22,7 +20,7 @@ export async function createUser(data) {
 
   //  Validation
    if (!username || !email || !password) {
-    const err = new Error('username, email and password are required.');
+    const err = new Error('Username, Email and Password are required.');
     err.status = 400;
     throw err;
   }
@@ -33,7 +31,7 @@ export async function createUser(data) {
   }
   const emailRegex = /^\S+@\S+\.\S+$/;
   if (!emailRegex.test(email)) {
-    const err = new Error('Invalid e-mail address.');
+    const err = new Error('Invalid Email address.');
     err.status = 400;
     throw err;
   }
@@ -43,7 +41,7 @@ export async function createUser(data) {
     $or: [{ username: username }, { email: email }]
   });
   if (existing) {
-    const err = new Error('Username or e-mail already taken.');
+    const err = new Error('Username or Email already taken.');
     err.status = 409;
     throw err;
   } 
@@ -59,22 +57,17 @@ export async function createUser(data) {
     password: hash
   });
 
-  // creates JWT-Token
-  const token = jwt.sign(
-    { userId: newUser._id, username: newUser.username },
-    JWT_SECRET,
-    { expiresIn: '2h' }
-  );
-
   return {
     user: {
-      _id: newUser._id,
-      username: newUser.username,
-      email: newUser.email
-    },
-    token
+    _id: newUser._id,
+    username: newUser.username,
+    email: newUser.email
+  }
   };
+
 }
+
+
 
 /**
  *  Login: Authentificaion of a user
@@ -93,7 +86,7 @@ export async function loginUser(data) {
 
   //  Check mandatory fields
   if (!email || !password) {
-    const err = new Error('email und password sind erforderlich.');
+    const err = new Error('Email and Password are required.');
     err.status = 400;
     throw err;
   }
@@ -101,7 +94,7 @@ export async function loginUser(data) {
   // find user in DB (via E-Mail)
   const existing = await UserModel.findOne({ email });
   if (!existing) {
-    const err = new Error('E-Mail oder Passwort ungültig.');
+    const err = new Error('Invalid Email or Password.');
     err.status = 401;
     throw err;
   }
@@ -109,7 +102,7 @@ export async function loginUser(data) {
   // compating password
   const isMatch = await bcrypt.compare(password, existing.password);
   if (!isMatch) {
-    const err = new Error('E-Mail oder Passwort ungültig.');
+    const err = new Error('Invalid Email or Password.');
     err.status = 401;
     throw err;
   }
