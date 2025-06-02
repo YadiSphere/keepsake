@@ -7,13 +7,11 @@ import userRoutes from './routes/user.routes.js';
 import authRoutes from './routes/auth.routes.js';
 
 
-
 const uri = process.env.MONGO_URI;
 if (!uri) {
   console.error(' missing MONGO_URI  in .env');
   process.exit(1);
 }
-
 
   //  DB- Connection (with Top-Level Await in ESM)
 try {

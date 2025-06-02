@@ -3,8 +3,6 @@ import jwt from 'jsonwebtoken';
 import UserModel from '../models/user.models.js';
 
 const SALT_ROUNDS = 10;
-const JWT_SECRET = process.env.JWT_SECRET;
-
 /**
  * Creates new user:
  * - Validates username, email, password
@@ -84,11 +82,14 @@ await newUser.save();
 
 
 export async function loginUser(data) {
+   const JWT_SECRET = process.env.JWT_SECRET; 
+
+  if (!JWT_SECRET) {
+    console.error('JWT_SECRET is undefined inside loginUser()');
+    throw new Error('Missing JWT_SECRET');
+  }
   const { email, password } = data;
 
-  console.log('loginUser(): Klartext Passwort aus Body:', password);
-  console.log('loginUser(): gespeicherter Hash in DB   : ⏳ (später)');
-  console.log('loginUser(): aktueller JWT_SECRET         :', JWT_SECRET);
 
   //  Check mandatory fields
   if (!email || !password) {
@@ -108,9 +109,7 @@ export async function loginUser(data) {
   
 
   // compating password
-  console.log('loginUser(): gespeicherter Hash in DB   :', existing.password);
   const isMatch = await bcrypt.compare(password, existing.password);
-    console.log('loginUser(): bcrypt.compare ergibt     :', isMatch);
   if (!isMatch) {
     const err = new Error('Invalid Email or Password.');
     err.status = 401;
