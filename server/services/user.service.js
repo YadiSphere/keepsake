@@ -75,3 +75,58 @@ export async function createUser(data) {
     token
   };
 }
+
+/**
+ *  Login: Authentificaion of a user
+ * - expected data.email and data.password 
+ * - checks, if  User with entered E-Mail is existing
+ * - compares cleatext‐Password  with Hash in DB
+ * - creates JWT and returns { user, token } 
+ *
+ * @param {{ email: string, password: string }} data
+ * @returns {Promise<{ user: { _id, username, email }, token: string }>}
+ * @throws {Error} in case of missing e-mail, missing password, invalid combination
+ */
+
+export async function loginUser(data) {
+  const { email, password } = data;
+
+  //  Check mandatory fields
+  if (!email || !password) {
+    const err = new Error('email und password sind erforderlich.');
+    err.status = 400;
+    throw err;
+  }
+
+  // find user in DB (via E-Mail)
+  const existing = await UserModel.findOne({ email });
+  if (!existing) {
+    const err = new Error('E-Mail oder Passwort ungültig.');
+    err.status = 401;
+    throw err;
+  }
+
+  // compating password
+  const isMatch = await bcrypt.compare(password, existing.password);
+  if (!isMatch) {
+    const err = new Error('E-Mail oder Passwort ungültig.');
+    err.status = 401;
+    throw err;
+  }
+
+  // creates JWT (Identifikcation via userId and username)
+  const token = jwt.sign(
+    { userId: existing._id, username: existing.username },
+    JWT_SECRET,
+    { expiresIn: '2h' }
+  );
+
+  return {
+    user: {
+      _id: existing._id,
+      username: existing.username,
+      email: existing.email
+    },
+    token
+  };
+}
