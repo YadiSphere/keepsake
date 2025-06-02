@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser } from '../services/user.service.js';
+import { createUser,loginUser } from '../services/user.service.js';
 
 const route = Router();
 
@@ -16,6 +16,20 @@ route.post('/registration', async (req, res, next) => {
     return res.status(201).json({ user, token });// status(201)->success, new object created  + status(201)->success, new object created 
 
   } catch (err) { next(err); } //Error-Handling- directs to middleware
+});
+
+/**
+ * POST /auth/login
+ *  - Data in Body: { email, password }
+ *  - calls loginUser() , error handling, JSON‐Answear { user, token }
+ */
+router.post('/login', async (req, res) => {
+  try {
+    const { user, token } = await loginUser(req.body);
+    return res.status(200).json({ user, token });
+  } catch (err) {
+    return res.status(err.status || 500).json({ message: err.message });
+  }
 });
 
 export default route;
