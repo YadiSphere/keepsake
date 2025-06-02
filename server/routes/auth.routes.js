@@ -4,7 +4,7 @@ import { createUser } from '../services/user.service.js';
 const route = Router();
 
 /**
- * POST /auth/register
+ * POST /auth/registration
  * - creataes new User via createUser()
  * - delivers token and basic-user-inormations
  */

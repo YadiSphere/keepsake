@@ -22,18 +22,18 @@ export async function createUser(data) {
 
   //  Validation
    if (!username || !email || !password) {
-    const err = new Error('username, email und password sind erforderlich.');
+    const err = new Error('username, email and password are required.');
     err.status = 400;
     throw err;
   }
   if (username.length < 3 || username.length > 20) {
-    const err = new Error('Username muss 3–20 Zeichen lang sein.');
+    const err = new Error('Username must be 3-20 characters long'.);
     err.status = 400;
     throw err;
   }
   const emailRegex = /^\S+@\S+\.\S+$/;
   if (!emailRegex.test(email)) {
-    const err = new Error('Ungültige E-Mail-Adresse.');
+    const err = new Error('Invalid e-mail address.');
     err.status = 400;
     throw err;
   }
@@ -43,7 +43,7 @@ export async function createUser(data) {
     $or: [{ username: username }, { email: email }]
   });
   if (existing) {
-    const err = new Error('Username oder E-Mail bereits vergeben.');
+    const err = new Error('Username or e-mail already taken.');
     err.status = 409;
     throw err;
   }
