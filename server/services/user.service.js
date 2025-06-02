@@ -54,8 +54,9 @@ export async function createUser(data) {
   const newUser = await UserModel.create({
     username,
     email,
-    password: hash
+    password
   });
+await newUser.save();
 
   return {
     user: {
@@ -81,8 +82,13 @@ export async function createUser(data) {
  * @throws {Error} in case of missing e-mail, missing password, invalid combination
  */
 
+
 export async function loginUser(data) {
   const { email, password } = data;
+
+  console.log('loginUser(): Klartext Passwort aus Body:', password);
+  console.log('loginUser(): gespeicherter Hash in DB   : ⏳ (später)');
+  console.log('loginUser(): aktueller JWT_SECRET         :', JWT_SECRET);
 
   //  Check mandatory fields
   if (!email || !password) {
@@ -99,8 +105,12 @@ export async function loginUser(data) {
     throw err;
   }
 
+  
+
   // compating password
+  console.log('loginUser(): gespeicherter Hash in DB   :', existing.password);
   const isMatch = await bcrypt.compare(password, existing.password);
+    console.log('loginUser(): bcrypt.compare ergibt     :', isMatch);
   if (!isMatch) {
     const err = new Error('Invalid Email or Password.');
     err.status = 401;

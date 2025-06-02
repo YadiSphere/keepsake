@@ -1,11 +1,12 @@
-import express from 'express';
 import dotenv from 'dotenv';
+dotenv.config(); // loads .env 
+
+import express from 'express';
 import mongoose from 'mongoose';
 import userRoutes from './routes/user.routes.js';
 import authRoutes from './routes/auth.routes.js';
 
 
-dotenv.config(); // loads .env 
 
 const uri = process.env.MONGO_URI;
 if (!uri) {
@@ -34,7 +35,7 @@ app.use('/auth', authRoutes)
 
 // Error middleware - simple Catch-All
 app.use((err, req, res, next) => {
-  console.error(err);
+console.error('GLOBALER ERROR-HANDLER:',err);
 
 
   res.status(err.status || 500).json({
