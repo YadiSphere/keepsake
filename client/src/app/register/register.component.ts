@@ -1,6 +1,9 @@
 import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, FormGroup, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../services/auth.service';
+
+
 
 @Component({
   selector: 'app-register',
@@ -14,7 +17,8 @@ export class RegisterComponent {
   errorMessage = '';
   successMessage = '';
 
-  constructor(private fb: FormBuilder) {
+
+  constructor(private fb: FormBuilder, private authService: AuthService) {
     this.registerForm = this.fb.group({
       username: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
@@ -22,11 +26,21 @@ export class RegisterComponent {
     });
   }
 
-  onSubmit() {
-    if (this.registerForm.invalid) return;
-
-    // Simulierter Erfolg
-    this.successMessage = 'Registration successful, please log in.';
-    this.errorMessage = '';
+   onSubmit() {
+      if (this.registerForm.invalid) {
+    this.errorMessage = 'Please enter valid data';
+    return;
+  }
+  
+    this.authService.register(this.registerForm.value).subscribe({
+      next: (res) => {
+        this.successMessage = res.message || 'Registration successful, please log in.';
+        this.errorMessage = '';
+      },
+      error: (err: { error: { message: string; }; }) => {
+        this.errorMessage = err.error?.message || 'Registration failed.';
+        this.successMessage = '';
+      }
+    });
   }
 }
