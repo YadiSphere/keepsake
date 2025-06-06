@@ -9,7 +9,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
   standalone: true,
   imports: [CommonModule, FullCalendarModule],
   templateUrl: './calendar.component.html',
-  styleUrls: ['./calendar.component.css']
+  styleUrls: ['./calendar.component.scss']
 })
 export class CalendarComponent {
   calendarOptions: CalendarOptions = {

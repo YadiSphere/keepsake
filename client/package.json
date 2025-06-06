@@ -21,13 +21,9 @@
     "@angular/platform-server": "^19.2.0",
     "@angular/router": "^19.2.0",
     "@angular/ssr": "^19.2.11",
-<<<<<<< HEAD
-    "angular-calendar": "^0.31.1",
-=======
     "@fullcalendar/angular": "^6.1.17",
     "@fullcalendar/core": "^6.1.17",
     "@fullcalendar/daygrid": "^6.1.17",
->>>>>>> 11ee142 (chore:rework calender compontent)
     "bcrypt": "^6.0.0",
     "bootstrap": "^5.3.6",
     "cors": "^2.8.5",
