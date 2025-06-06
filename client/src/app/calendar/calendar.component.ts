@@ -1,39 +1,24 @@
 import { Component } from '@angular/core';
-import { CalendarEvent, CalendarView } from 'angular-calendar';
-import { addDays } from 'date-fns';
-import { NgIf, NgFor, DatePipe, CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { CalendarMonthViewComponent, CalendarModule} from 'angular-calendar';
+import { CommonModule } from '@angular/common';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { CalendarOptions } from '@fullcalendar/core';
+import dayGridPlugin from '@fullcalendar/daygrid';
 
 @Component({
   selector: 'app-calendar',
   standalone: true,
+  imports: [CommonModule, FullCalendarModule],
   templateUrl: './calendar.component.html',
-  styleUrl: './calendar.component.css', 
-  imports: [CommonModule,
-  NgIf,
-  NgFor,
-  DatePipe,
-  FormsModule,
-CalendarModule,
-CalendarMonthViewComponent
-]
+  styleUrls: ['./calendar.component.css']
 })
 export class CalendarComponent {
-  view: CalendarView = CalendarView.Month;
-  viewDate: Date = new Date();
-  CalendarView = CalendarView;
-
-  events: CalendarEvent[] = [
-    {
-      start: addDays(new Date(), 1),
-      title: 'Test-Eintrag mit Hover',
-      allDay: true,
-      meta: {
-        imageUrl: 'https://via.placeholder.com/100'
-      }
-    }
-  ];
-
-  hoveredEvent: CalendarEvent | null = null;
+  calendarOptions: CalendarOptions = {
+    plugins: [dayGridPlugin],
+    initialView: 'dayGridMonth',
+    events: [
+      { title: 'Abgabe Projekt', date: '2025-06-16' },
+      { title: 'Treffen', date: '2025-06-20' }
+    ]
+  };
 }
+
