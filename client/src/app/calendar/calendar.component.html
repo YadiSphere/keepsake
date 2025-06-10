@@ -1,5 +1,23 @@
 <div class="container mt-4">
-  <h2 class="text-body-color mb-3"> Mein Kalender</h2>
-<full-calendar *ngIf="calendarOptions" [options]="calendarOptions"></full-calendar>
-</div>
+  <h2 class="text-body-color mb-3">Mein Kalender</h2>
+  <full-calendar 
+    #calendar 
+    *ngIf="calendarOptions" 
+    [options]="calendarOptions">
+  </full-calendar>
 
+  <div *ngIf="selectedDate" class="entry-form">
+    <h3>Neuer Eintrag für {{ selectedDate }}</h3>
+    
+    <form (ngSubmit)="saveEntry()" #entryForm="ngForm">
+      <label>Text:</label>
+      <input type="text" [(ngModel)]="entryText" name="text" required>
+
+      <label>Bild:</label>
+      <input type="file" (change)="onImageSelected($event)">
+
+      <button type="submit">Speichern</button>
+      <button type="button" (click)="selectedDate = null">Abbrechen</button>
+    </form>
+  </div>
+</div>
