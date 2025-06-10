@@ -221,7 +221,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   // Delete entry
   deleteEntry(dateStr: string) {
-    if (confirm('Möchten Sie diesen Eintrag wirklich löschen?')) {
+    if (confirm('Are you sure you want to delete this entry?')) {
       // Remove from entries
       delete this.entries[dateStr];
       

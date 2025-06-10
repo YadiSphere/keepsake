@@ -1,5 +1,5 @@
 <div class="container mt-4">
-  <h2 class="text-body-color mb-3">Mein Kalender</h2>
+  <h2 class="text-body-color mb-3">My Calendar</h2>
   <full-calendar 
     #calendar 
     *ngIf="calendarOptions" 
@@ -7,41 +7,43 @@
   </full-calendar>
 
   <div *ngIf="selectedDate" class="entry-form">
-    <h3>Neuer Eintrag für {{ selectedDate }}</h3>
+    <h3>New Entry {{ selectedDate }}</h3>
     
     <form (ngSubmit)="saveEntry()" #entryForm="ngForm">
       <label>Text:</label>
       <input type="text" [(ngModel)]="entryText" name="text" required>
 
-      <label>Bild:</label>
+      <label>Photo
+      </label>
       <input type="file" (change)="onImageSelected($event)">
 
-      <button type="submit">Speichern</button>
-      <button type="button" (click)="selectedDate = null">Abbrechen</button>
+      <button type="submit">Save </button>
+      <button type="button" (click)="selectedDate = null">Cancel</button>
     </form>
   </div>
+
   <!-- Entry Viewer (for viewing existing entries) -->
   <div *ngIf="viewingEntry" class="entry-viewer">
-    <h3>Eintrag vom {{ viewingEntry.date }}</h3>
+    <h3>Entry {{ viewingEntry.date }}</h3>
     
     <div class="entry-content">
       <p><strong>Text:</strong> {{ viewingEntry.text }}</p>
       
       <div *ngIf="viewingEntry.image" class="entry-image">
-        <strong>Bild:</strong>
-        <img [src]="viewingEntry.image" alt="Eintragsbild" class="uploaded-image">
+        <strong>Photo:</strong>
+        <img [src]="viewingEntry.image" alt="Editpicture" class="uploaded-image">
       </div>
     </div>
 
     <div class="entry-actions">
       <button type="button" (click)="editEntry(viewingEntry.date)" class="edit-btn">
-        Bearbeiten
+       Edit
       </button>
       <button type="button" (click)="deleteEntry(viewingEntry.date)" class="delete-btn">
-        Löschen
+        Delete
       </button>
       <button type="button" (click)="closeEntryView()" class="close-btn">
-        Schließen
+        Close
       </button>
     </div>
   </div>
