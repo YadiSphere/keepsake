@@ -1,23 +1,31 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { CalendarComponent } from './calendar/calendar.component';
+import { RouterOutlet, Router } from '@angular/router';
+import { NgIf } from '@angular/common';
 import { NavbarComponent } from './navbar/navbar.component';
 import { FooterComponent } from './footer/footer.component';
 
 @Component({
   selector: 'app-root',
+  standalone:true,
   imports: [RouterOutlet,
     NavbarComponent,
-    CalendarComponent,
-    FooterComponent],
+    FooterComponent,NgIf],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   
 })
 export class AppComponent {
   title = 'client';
-    currentMonth = new Date().toLocaleDateString('de-DE', {
+  currentMonth = new Date().toLocaleDateString('de-DE', {
     month: 'long',
     year: 'numeric',
   });
+
+  constructor(public router: Router) {}
+
+  showLayout(): boolean {
+    const hiddenRoutes = ['/register', '/login'];
+    return !hiddenRoutes.includes(this.router.url);
+  }
 }
+

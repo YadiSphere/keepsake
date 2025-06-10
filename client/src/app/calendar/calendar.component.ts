@@ -1,8 +1,7 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, PLATFORM_ID, OnInit } from '@angular/core';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
-import dayGridPlugin from '@fullcalendar/daygrid';
 
 @Component({
   selector: 'app-calendar',
@@ -11,14 +10,23 @@ import dayGridPlugin from '@fullcalendar/daygrid';
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss']
 })
-export class CalendarComponent {
-  calendarOptions: CalendarOptions = {
-    plugins: [dayGridPlugin],
-    initialView: 'dayGridMonth',
-    events: [
-      { title: 'Abgabe Projekt', date: '2025-06-16' },
-      { title: 'Treffen', date: '2025-06-20' }
-    ]
-  };
-}
+export class CalendarComponent implements OnInit {
+  calendarOptions: CalendarOptions | undefined;
 
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+
+  async ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      const dayGridPlugin = (await import('@fullcalendar/daygrid')).default;
+
+      this.calendarOptions = {
+        plugins: [dayGridPlugin],
+        initialView: 'dayGridMonth',
+        events: [
+          { title: 'Abgabe Projekt', date: '2025-06-16' },
+          { title: 'Treffen', date: '2025-06-20' }
+        ]
+      };
+    }
+  }
+}

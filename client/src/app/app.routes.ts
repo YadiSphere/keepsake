@@ -3,11 +3,7 @@ import { RegisterComponent } from './register/register.component';
 import { CalendarComponent } from './calendar/calendar.component';
 
 export const routes: Routes = [
+  { path: 'calendar', component: CalendarComponent },
   { path: 'register', component: RegisterComponent },
-  { path: '', redirectTo: 'register', pathMatch: 'full' },
-
-
-   { path: 'calendar', component: CalendarComponent },
-  { path: '**', redirectTo: 'calendar' } // Fallback 
-
+  { path: '', redirectTo: '/calendar', pathMatch: 'full' }
 ];

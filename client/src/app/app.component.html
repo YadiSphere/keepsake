@@ -1,6 +1,10 @@
-<app-navbar></app-navbar>
+
+<div *ngIf="showLayout()">
+  <app-navbar></app-navbar>
+</div>
 
 <router-outlet></router-outlet>
-<calendar-app></calendar-app>
-<app-footer></app-footer>
 
+<div *ngIf="showLayout()">
+  <app-footer></app-footer>
+</div>

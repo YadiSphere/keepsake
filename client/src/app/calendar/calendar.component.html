@@ -1,5 +1,5 @@
 <div class="container mt-4">
   <h2 class="text-body-color mb-3"> Mein Kalender</h2>
-  <full-calendar [options]="calendarOptions"></full-calendar>
+<full-calendar *ngIf="calendarOptions" [options]="calendarOptions"></full-calendar>
 </div>
 
