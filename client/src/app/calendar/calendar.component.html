@@ -20,4 +20,29 @@
       <button type="button" (click)="selectedDate = null">Abbrechen</button>
     </form>
   </div>
+  <!-- Entry Viewer (for viewing existing entries) -->
+  <div *ngIf="viewingEntry" class="entry-viewer">
+    <h3>Eintrag vom {{ viewingEntry.date }}</h3>
+    
+    <div class="entry-content">
+      <p><strong>Text:</strong> {{ viewingEntry.text }}</p>
+      
+      <div *ngIf="viewingEntry.image" class="entry-image">
+        <strong>Bild:</strong>
+        <img [src]="viewingEntry.image" alt="Eintragsbild" class="uploaded-image">
+      </div>
+    </div>
+
+    <div class="entry-actions">
+      <button type="button" (click)="editEntry(viewingEntry.date)" class="edit-btn">
+        Bearbeiten
+      </button>
+      <button type="button" (click)="deleteEntry(viewingEntry.date)" class="delete-btn">
+        Löschen
+      </button>
+      <button type="button" (click)="closeEntryView()" class="close-btn">
+        Schließen
+      </button>
+    </div>
+  </div>
 </div>
