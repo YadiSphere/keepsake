@@ -4,13 +4,14 @@
 * - safely overwrites the default style of FullCalendar
 */
 
+// Original FullCalendar styles
 ::ng-deep .fc {
   background-color: transparent;
   font-family: 'Arial', sans-serif;
 }
 
 ::ng-deep .fc-scrollgrid {
-  border: none !important; // removes border of the grid
+  border: none !important;
 }
 
 ::ng-deep .fc-col-header-cell {
@@ -18,40 +19,104 @@
 }
 
 ::ng-deep .fc-daygrid-day { 
-    cursor: pointer; // Make calendar dates clickable
+  cursor: pointer;
   transition: background-color 0.2s ease;
-  // removes border lines in the grid
   border: none !important; 
   border-radius: 12px;
-
-
 }
 
 ::ng-deep .fc-daygrid-day:hover {
-  background-color: rgba(79, 195, 247, 0.1); // Hover effect
+  background-color: rgba(79, 195, 247, 0.1);
   cursor: pointer;
 }
 
 ::ng-deep .fc-daygrid-day.fc-day-today {
-  background-color: rgba(204, 255, 144, 0.4); // today (coloured yellow)
+  background-color: rgba(204, 255, 144, 0.4);
   border-radius: 12px;
 }
 
+// CLEAN SOLUTION: Only style days with actual gallery entries
+::ng-deep .fc-daygrid-day.has-gallery-entry {
+  background-color: #e3f2fd !important;
+  position: relative;
+  
+  // Show entry count in corner
+  &::after {
+    content: attr(data-entry-count);
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background-color: #1976d2;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: bold;
+    z-index: 10;
+  }
+  
+}
+
+// Today styling 
+::ng-deep .fc-day-today {
+  background-color: rgba(133, 121, 87, 0.3) !important; // Yellow for today
+  border: 2px solid #ffc107 !important;
+}
+
+// Today with gallery content - special combination
+::ng-deep .fc-day-today.has-gallery-entry {
+  background-color: rgba(255, 193, 7, 0.6) !important; // Stronger yellow
+  border: 2px solid #ff9800 !important; // Orange border
+  
+  &::after {
+    background-color: #ff9800 !important; 
+    animation: pulse 2s infinite; // pulsing animation
+  }
+}
+
+// Enhanced hover for days with entries
+::ng-deep .fc-daygrid-day.has-gallery-entry:hover {
+  background-color: #bbdefb !important;
+  transform: scale(1.02);
+  transition: all 0.2s ease;
+}
+
+// Special hover for today
+::ng-deep .fc-day-today:hover {
+  background-color: rgba(255, 193, 7, 0.7) !important;
+  transform: scale(1.02);
+}
+
+// Animation for today's entry badge
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+// IMPORTANT: Ensure neighboring days have NO special styling
+::ng-deep .fc-daygrid-day:not(.has-gallery-entry) {
+  background-color: transparent !important;
+  
+  &::after {
+    display: none !important;
+  }
+}
+
+// Remove any residual event styling since we use no events
 ::ng-deep .fc-daygrid-event {
-  background-color: rgba(33, 75, 243, 0.7) !important; 
-  border-radius: 12px;
-  padding: 2px 6px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: white;
+  display: none !important;
 }
 
-
-
-
- 
-
-// Style for the entry form
+// Entry form styles (keep existing)
 .entry-form {
   margin-top: 20px;
   padding: 20px;
@@ -107,6 +172,52 @@
           background-color: #545b62;
         }
       }
+    }
+  }
+}
+
+// Gallery section styling
+.gallery-section {
+  border-left: 1px solid #dee2e6;
+  min-height: 500px;
+  
+  @media (max-width: 991.98px) {
+    border-left: none;
+    border-top: 1px solid #dee2e6;
+    margin-top: 1rem;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  ::ng-deep .fc-toolbar {
+    flex-direction: column;
+    gap: 10px;
+    
+    .fc-toolbar-chunk {
+      display: flex;
+      justify-content: center;
+    }
+  }
+  
+  ::ng-deep .fc-daygrid-day {
+    min-height: 40px;
+  }
+  
+  ::ng-deep .fc-daygrid-day.has-gallery-entry::after {
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+  }
+}
+
+// Debug mode (remove in production)
+.debug-mode {
+  ::ng-deep .fc-daygrid-day {
+    border: 1px solid #ccc !important;
+    
+    &.has-gallery-entry {
+      border: 2px solid green !important;
     }
   }
 }
