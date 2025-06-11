@@ -3,11 +3,12 @@ import { Component, Inject, PLATFORM_ID, OnInit, AfterViewInit, ViewChild, Eleme
 import { FormsModule } from '@angular/forms';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
+import { GalleryComponent, GalleryItem } from '../gallery/gallery.component';
 
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [CommonModule, FullCalendarModule, FormsModule],
+  imports: [CommonModule, FullCalendarModule, FormsModule, GalleryComponent],
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss']
 })
@@ -15,10 +16,14 @@ export class CalendarComponent implements OnInit, AfterViewInit {
   @ViewChild('calendar') calendarComponent!: ElementRef;
   
   calendarOptions: CalendarOptions | undefined;
-  selectedDate: string | null = null;
+ selectedDate: string | undefined = undefined;
   entryText: string = '';
   selectedImage: File | null = null;
   viewingEntry: any = null; // For viewing existing entries
+  
+  // Gallery properties
+  showGallery: boolean = false;
+  galleryData: { [key: string]: GalleryItem[] } = {};
   
   events: EventInput[] = [
     { title: 'Event Now', start: new Date() }
@@ -30,6 +35,9 @@ export class CalendarComponent implements OnInit, AfterViewInit {
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
   async ngOnInit() {
+    // Load gallery data first
+    this.loadGalleryData();
+    
     if (isPlatformBrowser(this.platformId)) {
       const { default: dayGridPlugin } = await import('@fullcalendar/daygrid');
 
@@ -82,17 +90,42 @@ export class CalendarComponent implements OnInit, AfterViewInit {
     }
   }
 
-  handleDateClick(dateStr: string) {
-    console.log("Date clicked:", dateStr);
-    
-    // Check if there's already an entry for this date
-    if (this.entries[dateStr]) {
-      this.viewEntry(dateStr);
-    } else {
-      // Show form for new entry
-      this.selectedDate = dateStr;
-      this.viewingEntry = null;
+handleDateClick(dateStr: string) {
+  console.log("Date clicked:", dateStr);
+  
+  // Direkt Gallery öffnen
+  this.selectedDate = dateStr;
+  this.showGallery = true;
+}
+
+  // Called when a calendar day is selected (for gallery)
+  onDateSelected(date: string) {
+    this.selectedDate = date;
+    this.showGallery = true;
+  }
+
+  // Called when gallery items change
+  onGalleryItemsChanged(items: GalleryItem[]) {
+    if (this.selectedDate) {
+      this.galleryData[this.selectedDate] = items;
+      this.saveGalleryData(this.selectedDate, items);
     }
+  }
+
+  // Returns gallery items for the selected date
+  getGalleryItemsForDate(date: string): GalleryItem[] {
+    return this.galleryData[date] || [];
+  }
+
+  // Close gallery
+  closeGallery() {
+    this.showGallery = false;
+    this.selectedDate = undefined;
+  }
+
+  // Check if a date has gallery items (for visual marking)
+  hasGalleryItems(date: string): boolean {
+    return this.galleryData[date] && this.galleryData[date].length > 0;
   }
 
   viewEntry(dateStr: string) {
@@ -103,7 +136,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
         text: entry.text,
         image: entry.image
       };
-      this.selectedDate = null; // Hide the form
+      this.selectedDate = undefined; // Hide the form
     }
   }
 
@@ -214,7 +247,7 @@ export class CalendarComponent implements OnInit, AfterViewInit {
 
   // Reset form fields
   private resetForm() {
-    this.selectedDate = null;
+    this.selectedDate = undefined;
     this.entryText = '';
     this.selectedImage = null;
   }
@@ -239,6 +272,30 @@ export class CalendarComponent implements OnInit, AfterViewInit {
       }
       
       this.viewingEntry = null;
+    }
+  }
+
+  // Save gallery data
+  private saveGalleryData(date: string, items: GalleryItem[]) {
+    try {
+      const allData = JSON.parse(localStorage.getItem('calendarGallery') || '{}');
+      allData[date] = items;
+      localStorage.setItem('calendarGallery', JSON.stringify(allData));
+    } catch (error) {
+      console.error('Error saving gallery data:', error);
+    }
+  }
+
+  // Load gallery data
+  private loadGalleryData() {
+    try {
+      const savedData = localStorage.getItem('calendarGallery');
+      if (savedData) {
+        this.galleryData = JSON.parse(savedData);
+      }
+    } catch (error) {
+      console.error('Error loading gallery data:', error);
+      this.galleryData = {};
     }
   }
 }
