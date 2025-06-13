@@ -288,13 +288,3 @@ h2.text-body-color {
   margin-bottom: 2rem;      // More space below
 }
 
-/* === Debug Mode (Remove in Production) === */
-.debug-mode {
-  ::ng-deep .fc-daygrid-day {
-    border: 1px solid #ccc !important;
-    
-    &.has-gallery-entry {
-      border: 2px solid green !important;
-    }
-  }
-}
