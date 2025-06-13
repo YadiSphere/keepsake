@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { NgIf } from '@angular/common';
+import { HeaderComponent } from './header/header.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { FooterComponent } from './footer/footer.component';
+
 
 @Component({
   selector: 'app-root',
   standalone:true,
-  imports: [RouterOutlet,
+  imports: [RouterOutlet, HeaderComponent,
     NavbarComponent,
     FooterComponent,NgIf],
   templateUrl: './app.component.html',

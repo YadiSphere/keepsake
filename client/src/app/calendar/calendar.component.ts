@@ -2,7 +2,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, PLATFORM_ID, OnInit, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, EventInput } from '@fullcalendar/core';
+import { CalendarOptions } from '@fullcalendar/core';
 import { GalleryComponent, GalleryItem } from '../gallery/gallery.component';
 import { CalendarDataService } from '../services/calendar-data.service';
 import { Subscription } from 'rxjs';
@@ -17,11 +17,12 @@ import { Subscription } from 'rxjs';
 export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('calendar') calendarComponent!: ElementRef;
   
+  // Calendar configuration and state
   calendarOptions: CalendarOptions | undefined;
   selectedDate: string | undefined = undefined;
   showGallery: boolean = false;
   
-  // Service subscription
+  // Service subscription for reactive data updates
   private dataSubscription?: Subscription;
 
   constructor(
@@ -30,63 +31,69 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   async ngOnInit() {
-    // Subscribe to data changes from service
-    this.dataSubscription = this.calendarDataService.data$.subscribe(dataMap => {
+    // Subscribe to data changes from service for real-time updates
+    this.dataSubscription = this.calendarDataService.data$.subscribe(_dataMap => {
       this.updateCalendarStyling();
     });
     
+    // Only initialize calendar in browser environment (not during SSR)
     if (isPlatformBrowser(this.platformId)) {
       const { default: dayGridPlugin } = await import('@fullcalendar/daygrid');
 
       this.calendarOptions = {
         plugins: [dayGridPlugin],
         initialView: 'dayGridMonth',
-        events: [], // NO EVENTS AT ALL
+        events: [], // Using CSS-only markers instead of events
         headerToolbar: {
-          left: 'prev,next today',
-          center: 'title',
-          right: 'dayGridMonth'
+          left: '',
+          center: 'prev,next today title',  // Centered navigation controls
+          right: '',
         },
         locale: 'de',
         height: 'auto',
         dayCellClassNames: 'clickable-date',
-        dayCellDidMount: this.styleDayCell.bind(this),
-        datesSet: this.onDatesSet.bind(this) // Called when month changes
+        dayCellDidMount: this.styleDayCell.bind(this),  // Style cells on render
+        datesSet: this.onDatesSet.bind(this)  // Handle month navigation
       };
     }
   }
 
   ngAfterViewInit() {
+    // Wait for DOM to be ready before adding listeners
     setTimeout(() => {
       this.addDateClickListeners();
-      this.updateCalendarStyling(); // Initial styling
+      this.updateCalendarStyling();  // Apply initial styling
     }, 500);
   }
 
   ngOnDestroy() {
+    // Clean up subscription to prevent memory leaks
     this.dataSubscription?.unsubscribe();
   }
 
-  // Called when calendar view changes (month navigation)
+  /* === Calendar Event Handlers === */
+
+  // Triggered when user navigates between months
   private onDatesSet() {
     setTimeout(() => {
-      this.updateCalendarStyling();
+      this.updateCalendarStyling();  // Re-apply styling for new month
     }, 100);
   }
 
-  // Style individual day cells
+  // Style individual day cells when they're created
   private styleDayCell(info: any) {
     const dateStr = info.date.toISOString().split('T')[0];
     const hasData = this.calendarDataService.hasDataForDate(dateStr);
     
-    // Always clean first
+    // Reset styling to prevent stale classes
     info.el.classList.remove('has-gallery-entry');
     info.el.removeAttribute('data-entry-count');
     
     if (hasData) {
       const items = this.calendarDataService.getGalleryData(dateStr);
+      // Filter out default placeholder text and empty entries
       const validItems = items.filter(item => 
-        (item.text && item.text.trim() !== '' && item.text.trim() !== 'Hier können Sie Ihren Text für diesen Kalendertag eingeben. Beschreiben Sie Ereignisse, Notizen oder wichtige Informationen.') || 
+        (item.text && item.text.trim() !== '' && item.text.trim() !== 'You can enter your text for this calendar day here. Describe events, notes or important information.') || 
         (item.image && item.image !== '')
       );
       
@@ -97,7 +104,9 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // Update all day cell styling (called after data changes)
+  /* === Styling Updates === */
+
+  // Update styling for all visible day cells
   private updateCalendarStyling() {
     setTimeout(() => {
       const allDayCells = document.querySelectorAll('.fc-daygrid-day[data-date]');
@@ -107,15 +116,16 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
         const dateStr = htmlElement.getAttribute('data-date');
         
         if (dateStr) {
-          // Clean all styling first
+          // Clean existing styling first
           htmlElement.classList.remove('has-gallery-entry');
           htmlElement.removeAttribute('data-entry-count');
           
-          // Check if this specific date has valid entries
+          // Check if this date has valid gallery entries
           const hasData = this.calendarDataService.hasDataForDate(dateStr);
           
           if (hasData) {
             const items = this.calendarDataService.getGalleryData(dateStr);
+            // Only count items with actual content (not placeholder text)
             const validItems = items.filter(item => 
               (item.text && item.text.trim() !== '' && item.text.trim() !== 'Hier können Sie Ihren Text für diesen Kalendertag eingeben. Beschreiben Sie Ereignisse, Notizen oder wichtige Informationen.') || 
               (item.image && item.image !== '')
@@ -133,6 +143,9 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
     }, 50);
   }
 
+  /* === User Interaction Handlers === */
+
+  // Add click listeners to calendar dates
   private addDateClickListeners() {
     const calendarElement = document.querySelector('full-calendar');
     if (calendarElement) {
@@ -149,31 +162,36 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // Handle date click to open gallery
   handleDateClick(dateStr: string) {
     console.log("Date clicked:", dateStr);
     this.selectedDate = dateStr;
     this.showGallery = true;
   }
 
+  // Alternative method for date selection
   onDateSelected(date: string) {
     this.selectedDate = date;
     this.showGallery = true;
   }
 
+  /* === Gallery Integration === */
+
+  // Handle gallery data changes from child component
   onGalleryItemsChanged(items: GalleryItem[]) {
     if (this.selectedDate) {
-      // Save to service
+      // Update data service with new gallery items
       this.calendarDataService.updateGalleryData(this.selectedDate, items);
       
-      // Force immediate visual update for this specific date
+      // Immediately update visual indicator for current date
       setTimeout(() => {
         const dayCell = document.querySelector(`.fc-daygrid-day[data-date="${this.selectedDate}"]`) as HTMLElement;
         if (dayCell) {
-          // Clean first
+          // Reset styling
           dayCell.classList.remove('has-gallery-entry');
           dayCell.removeAttribute('data-entry-count');
           
-          // Check if we have valid items
+          // Check for valid content (exclude placeholder text)
           const validItems = items.filter(item => 
             (item.text && item.text.trim() !== '' && item.text.trim() !== 'Hier können Sie Ihren Text für diesen Kalendertag eingeben. Beschreiben Sie Ereignisse, Notizen oder wichtige Informationen.') || 
             (item.image && item.image !== '')
@@ -193,48 +211,21 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // Get gallery items for specific date
   getGalleryItemsForDate(date: string): GalleryItem[] {
     return this.calendarDataService.getGalleryData(date);
   }
 
+  // Close gallery view
   closeGallery() {
     this.showGallery = false;
     this.selectedDate = undefined;
   }
 
+  // Check if date has gallery items
   hasGalleryItems(date: string): boolean {
     return this.calendarDataService.hasDataForDate(date);
   }
 
-  // === DEBUG METHODS ===
-  
-  clearAllData() {
-    if (confirm('Delete all gallery data?')) {
-      localStorage.removeItem('calendarGalleryData');
-      localStorage.removeItem('calendarCleaned');
-      console.log('All data cleared');
-      window.location.reload();
-    }
+ 
   }
-
-  debugCalendarState() {
-    console.log('=== CALENDAR DEBUG ===');
-    console.log('Service dates with data:', this.calendarDataService.getAllDatesWithData());
-    
-    const markedDays = document.querySelectorAll('.has-gallery-entry');
-    console.log('Visually marked days:', Array.from(markedDays).map(el => 
-      (el as HTMLElement).getAttribute('data-date')
-    ));
-    
-    // Check each visible day
-    const allDays = document.querySelectorAll('.fc-daygrid-day[data-date]');
-    allDays.forEach(day => {
-      const date = (day as HTMLElement).getAttribute('data-date');
-      const hasData = this.calendarDataService.hasDataForDate(date!);
-      const hasClass = day.classList.contains('has-gallery-entry');
-      if (hasData !== hasClass) {
-        console.warn(`Mismatch for ${date}: hasData=${hasData}, hasClass=${hasClass}`);
-      }
-    });
-  }
-}
