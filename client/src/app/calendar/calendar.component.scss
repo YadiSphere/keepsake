@@ -4,10 +4,29 @@
 * - safely overwrites the default style of FullCalendar
 */
 
-// Original FullCalendar styles
+/* === Calendar Wrapper & Spacing === */
+.calendar-wrapper {
+  padding: 2rem 1rem;       // Space from all sides
+  margin-bottom: 3rem;      // Space to footer
+  
+  .container {
+    max-width: 1200px;      // Limit maximum width
+  }
+  
+  .calendar-content {
+    background: rgba(255, 255, 255, 0.8);  // Subtle background
+    border-radius: 16px;    // Rounded corners
+    padding: 2rem;          // Inner spacing
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);  // Soft shadow
+  }
+}
+
+/* === FullCalendar Global Styles === */
+// ::ng-deep allows global styles for nested library components
 ::ng-deep .fc {
   background-color: transparent;
   font-family: 'Arial', sans-serif;
+  padding: 1rem;           // More space around calendar
 }
 
 ::ng-deep .fc-scrollgrid {
@@ -18,11 +37,13 @@
   border: none !important;
 }
 
+/* === Day Cell Styling === */
 ::ng-deep .fc-daygrid-day { 
   cursor: pointer;
   transition: background-color 0.2s ease;
   border: none !important; 
   border-radius: 12px;
+  padding: 0.5rem;        // More space in day cells
 }
 
 ::ng-deep .fc-daygrid-day:hover {
@@ -30,22 +51,28 @@
   cursor: pointer;
 }
 
-::ng-deep .fc-daygrid-day.fc-day-today {
-  background-color: rgba(204, 255, 144, 0.4);
-  border-radius: 12px;
+/* === Today Styling === */
+::ng-deep .fc-day-today {
+  background-color: rgba(133, 121, 87, 0.3) !important; // Yellow for today
+  border: 2px solid #ffc107 !important;
 }
 
-// CLEAN SOLUTION: Only style days with actual gallery entries
+::ng-deep .fc-day-today:hover {
+  background-color: rgba(255, 193, 7, 0.7) !important;
+  transform: scale(1.02);
+}
+
+/* === Gallery Entry Indicators === */
 ::ng-deep .fc-daygrid-day.has-gallery-entry {
   background-color: #e3f2fd !important;
   position: relative;
   
-  // Show entry count in corner
+  // Entry count badge in corner
   &::after {
     content: attr(data-entry-count);
     position: absolute;
     top: 5px;
-    left: 5px ;
+    left: 5px;
     background-color: #1976d2;
     color: white;
     border-radius: 50%;
@@ -53,44 +80,32 @@
     height: 18px;
     display: flex;
     align-items: center;
+    justify-content: center;
     font-size: 10px;
     font-weight: bold;
     z-index: 10;
   }
-  
 }
 
-// Today styling 
-::ng-deep .fc-day-today {
-  background-color: rgba(133, 121, 87, 0.3) !important; // Yellow for today
-  border: 2px solid #ffc107 !important;
-}
-
-// Today with gallery content - special combination
+// Today with gallery content - special styling
 ::ng-deep .fc-day-today.has-gallery-entry {
   background-color: rgba(255, 193, 7, 0.6) !important; // Stronger yellow
   border: 2px solid #ff9800 !important; // Orange border
   
   &::after {
     background-color: #ff9800 !important; 
-    animation: pulse 2s infinite; // pulsing animation
+    animation: pulse 2s infinite; // Pulsing animation
   }
 }
 
-// Enhanced hover for days with entries
+// Hover effects for gallery days
 ::ng-deep .fc-daygrid-day.has-gallery-entry:hover {
   background-color: #bbdefb !important;
   transform: scale(1.02);
   transition: all 0.2s ease;
 }
 
-// Special hover for today
-::ng-deep .fc-day-today:hover {
-  background-color: rgba(255, 193, 7, 0.7) !important;
-  transform: scale(1.02);
-}
-
-// Animation for today's entry badge
+/* === Animations === */
 @keyframes pulse {
   0%, 100% {
     transform: scale(1);
@@ -102,7 +117,8 @@
   }
 }
 
-// IMPORTANT: Ensure neighboring days have NO special styling
+/* === Cleanup Styles === */
+// Ensure neighboring days have no special styling
 ::ng-deep .fc-daygrid-day:not(.has-gallery-entry) {
   background-color: transparent !important;
   
@@ -111,12 +127,27 @@
   }
 }
 
-// Remove any residual event styling since we use no events
+// Remove event styling since we use CSS-only markers
 ::ng-deep .fc-daygrid-event {
   display: none !important;
 }
 
-// Entry form styles (keep existing)
+/* === Card Improvements === */
+.card {
+  border: none;             // Remove default border
+  border-radius: 12px;      // Modern rounded corners
+  
+  &.shadow-sm {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;  // Subtle shadow
+  }
+}
+
+/* === Toolbar Spacing === */
+::ng-deep .fc-toolbar {
+  margin-bottom: 1.5rem;    // More space under buttons
+}
+
+/* === Entry Form Styles (Legacy) === */
 .entry-form {
   margin-top: 20px;
   padding: 20px;
@@ -176,7 +207,7 @@
   }
 }
 
-// Gallery section styling
+/* === Gallery Section === */
 .gallery-section {
   border-left: 1px solid #dee2e6;
   min-height: 500px;
@@ -188,11 +219,50 @@
   }
 }
 
-// Responsive adjustments
-@media (max-width: 768px) {
+/* === Responsive Design === */
+
+// Desktop
+@media (min-width: 1200px) {
+  .calendar-wrapper {
+    padding: 3rem 2rem;     // More space on large screens
+    
+    .calendar-content {
+      padding: 3rem;        // More inner space
+    }
+  }
+}
+
+// Tablet
+@media (min-width: 768px) and (max-width: 1199px) {
+  .calendar-wrapper {
+    padding: 2rem 1.5rem;
+    
+    .calendar-content {
+      padding: 2rem;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 767px) {
+  .calendar-wrapper {
+    padding: 1rem 0.5rem;   // Less space on mobile
+    margin-bottom: 2rem;    // Less space to footer
+    
+    .calendar-content {
+      padding: 1rem;        // Compact on mobile
+      border-radius: 12px;
+    }
+  }
+  
+  ::ng-deep .fc {
+    padding: 0.5rem;       // Less padding on mobile
+  }
+  
   ::ng-deep .fc-toolbar {
     flex-direction: column;
     gap: 10px;
+    margin-bottom: 1rem;
     
     .fc-toolbar-chunk {
       display: flex;
@@ -211,7 +281,14 @@
   }
 }
 
-// Debug mode (remove in production)
+/* === Page Title Styling === */
+h2.text-body-color {
+  font-weight: 600;         // Slightly bolder
+  color: #495057 !important; // Consistent color
+  margin-bottom: 2rem;      // More space below
+}
+
+/* === Debug Mode (Remove in Production) === */
 .debug-mode {
   ::ng-deep .fc-daygrid-day {
     border: 1px solid #ccc !important;
