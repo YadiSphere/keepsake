@@ -1,0 +1,104 @@
+<div class="gallery-container">
+  <!-- Header with date -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+      <i class="fas fa-images me-2"></i>
+      Gallery
+      <span *ngIf="calendarDate" class="text-muted ms-2">{{ calendarDate | date:'dd.MM.yyyy' }}</span>
+    </h4>
+    <button 
+      type="button" 
+      class="btn btn-primary btn-sm"
+      (click)="addGalleryItem()">
+      <i class="fas fa-plus me-1"></i>
+      Add
+    </button>
+  </div>
+
+  <!-- Gallery Grid -->
+  <div class="row g-3">
+    <div 
+      class="col-12 col-md-6 col-lg-4" 
+      *ngFor="let item of galleryItems; trackBy: trackByFn">
+      
+      <div class="card gallery-card h-100 shadow-sm">
+        <!-- Image Section -->
+        <div class="image-container position-relative">
+          <!-- Image Display -->
+          <div class="image-wrapper" *ngIf="item.image; else placeholderImage">
+            <img 
+              [src]="item.image" 
+              class="card-img-top gallery-image" 
+              alt="Galerie Bild">
+          </div>
+          
+          <!-- Placeholder -->
+          <ng-template #placeholderImage>
+            <div class="image-placeholder d-flex flex-column align-items-center justify-content-center">
+              <i class="fas fa-camera fa-2x text-muted mb-2"></i>
+              <small class="text-muted text-center">Click on the BLUE button<br>to upload an image.<br> RED button to delete entry</small>
+            </div>
+          </ng-template>
+
+          <!-- Action Buttons -->
+          <div class="image-actions">
+            <!-- Upload Button -->
+            <button 
+              type="button"
+              class="btn btn-light btn-sm action-btn upload-btn"
+              (click)="fileInput.click()">
+              <i class="fas fa-camera"></i>
+            </button>
+            
+            <!-- Delete Button -->
+            <button 
+              type="button"
+              class="btn btn-danger btn-sm action-btn delete-btn"
+              (click)="deleteItem(item.id)">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+
+          <!-- Hidden File Input -->
+          <input 
+            #fileInput
+            type="file" 
+            class="d-none" 
+            accept="image/*"
+            (change)="onImageUpload($event, item.id)">
+        </div>
+
+        <!-- Text Section -->
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label fw-bold">
+              <i class="fas fa-edit me-1"></i>
+              Description:
+            </label>
+            <textarea 
+              class="form-control"
+              rows="4"
+              placeholder="Here you can enter your text..."
+              [value]="item.text"
+              (input)="onTextChange(item.id, $any($event.target).value)">
+            </textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="galleryItems.length === 0" class="text-center py-5">
+    <i class="fas fa-images fa-3x text-muted mb-3"></i>
+    <h5 class="text-muted">No entries available yet</h5>
+    <p class="text-muted">Add your first gallery entry</p>
+    <button 
+      type="button" 
+      class="btn btn-primary"
+      (click)="addGalleryItem()">
+      <i class="fas fa-plus me-2"></i>
+      Add first entry
+    </button>
+  </div>
+</div>
