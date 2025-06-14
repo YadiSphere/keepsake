@@ -15,6 +15,28 @@
     </button>
   </div>
 
+  <!--  Migration button  -->
+      <button 
+        type="button" 
+        class="btn btn-outline-info btn-sm"
+        (click)="migrateLocalStorageData()"
+        title="Migrate localStorage data to server">
+        <i class="fas fa-upload me-1"></i>
+        Migrate
+      </button>
+    </div>
+  </div>
+  <!--  Status messages -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+  </div>
+
+  <div *ngIf="lastSaveTime && !errorMessage && !isSaving" class="alert alert-success fade show" role="alert">
+    <i class="fas fa-check me-2"></i>
+    Successfully saved to server at {{ lastSaveTime | date:'HH:mm:ss' }}
+  </div>
   <!-- Gallery Grid -->
   <div class="row g-3">
     <div 
