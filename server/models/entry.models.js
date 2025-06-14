@@ -2,9 +2,9 @@ import { Schema, model } from 'mongoose';
 
 const entrySchema= new Schema({
     user:{
-        type: Schema.Types.ObjectID,
+        type: Schema.Types.ObjectId,
         ref: 'User',
-        required: true,
+        required: false, // optional for no-login mode
     },
 
     travelDate:{

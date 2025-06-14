@@ -8,10 +8,10 @@
     "server"
   ],
   "scripts": {
-     "seed":     "npm --workspace=server run seed",
+    "seed": "npm --workspace=server run seed",
     "server:dev": "npm --workspace=server run dev",
-    "client:dev": "npm --workspace=client start",  
-    "dev":"npm run seed && concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "client:dev": "npm --workspace=client start",
+    "dev": "npm run seed && concurrently \"npm run server:dev\" \"npm run client:dev\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -26,5 +26,13 @@
   "devDependencies": {
     "concurrently": "^9.1.2",
     "eslint": "^9.27.0"
+  },
+  "dependencies": {
+    "@fullcalendar/angular": "^6.1.17",
+    "@fullcalendar/core": "^6.1.17",
+    "@fullcalendar/daygrid": "^6.1.17",
+    "@fullcalendar/interaction": "^6.1.17",
+    "@fullcalendar/timegrid": "^6.1.17",
+    "bootstrap": "^5.3.6"
   }
 }
