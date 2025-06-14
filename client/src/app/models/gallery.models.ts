@@ -2,7 +2,7 @@
  * Frontend Gallery Item - matches backend GalleryController response
  */
 export interface GalleryItem {
-  id: string;              // Backend sends entry._id.toString()
+  id: string;              // Backend sends entry._id.toString() (STRING!)
   text: string;            // entry.textContent
   date: string;            // entry.travelDate as YYYY-MM-DD
   image: string | null;    // photos[0].ImageUrl or null
@@ -19,7 +19,7 @@ export interface GalleryPhoto {
 }
 
 /**
- * API Response format - controller's standard response
+ * API Response format - your controller's standard response
  */
 export interface ApiResponse<T> {
   success: boolean;        
@@ -54,7 +54,7 @@ export interface UpdateEntryRequest {
 }
 
 /**
- * Add Photo Response - from backend addPhoto endpoint
+ * Add Photo Response - from your backend addPhoto endpoint
  */
 export interface AddPhotoResponse {
   id: string;             // photo._id.toString()

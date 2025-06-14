@@ -16,7 +16,7 @@ import {
   providedIn: 'root'
 })
 export class ApiService {
-  private apiUrl = environment.apiUrl;
+  private apiUrl = 'http://localhost:3000/api';
   
   private httpOptions = {
     headers: new HttpHeaders({
