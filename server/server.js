@@ -3,9 +3,28 @@ dotenv.config(); // loads .env
 
 import express from 'express';
 import mongoose from 'mongoose';
+// Import tools needed to work with file paths
+import cors from 'cors'; //frontend communication
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+//Routes
 import userRoutes from './routes/user.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import galleryRoutes from './routes/gallery.routes.js';
 
+// ES Module __dirname equivalent (Making own __dirname because ES modules don't have it automatically)
+
+/*Get the current file location as a URL
+* import.meta.url (like: file:///C:/project/server/server.js )
+* Now __filename is a normal path (like: C:/project/server/server.js)
+*/
+const __filename = fileURLToPath(import.meta.url);
+
+/*Get just the folder part (remove the filename)
+* Now __dirname is just the folder: "C:/project/server"
+*/
+const __dirname = path.dirname(__filename);
 
 const uri = process.env.MONGO_URI;
 if (!uri) {
@@ -23,12 +42,23 @@ try {
 
 
 const app = express();
-app.use(express.json());
+
+//Middleware
+app.use(cors()); // allows frontend access
+app.use(express.json({ limit: '10mb' })); //for Base64 images
 app.use(express.urlencoded({ extended: true }));
 
-// define routs here
-app.use('/users',  userRoutes); 
-app.use('/auth', authRoutes)
+
+/*Static files for uploaded images
+* this always finds the uploads folder next to server.js file
+*/
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); 
+
+
+// Routes
+app.use('/api/users',  userRoutes); 
+app.use('/api/auth', authRoutes);
+app.use('/api/gallery', galleryRoutes);
 
 
 // Error middleware - simple Catch-All

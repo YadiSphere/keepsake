@@ -2,13 +2,8 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CalendarDataService } from '../services/calendar-data.service';
-
-export interface GalleryItem {
-  id: number;
-  image?: string;
-  text: string;
-  date?: string;
-}
+import { ApiService } from '../services/api.service';
+import { GalleryItem, GalleryPhoto } from '../models/gallery.models';
 
 @Component({
   selector: 'app-gallery',
@@ -24,8 +19,18 @@ export class GalleryComponent implements OnInit {
 
   galleryItems: GalleryItem[] = [];
   private readonly debugMode = this.isDebugMode();
+  private pendingChanges = new Set<string>();
+  
+  // Status tracking for HTTP operations
+  isSaving = false;
+  lastSaveTime: Date | null = null;
+  errorMessage: string | null = null;
+  isUploading = false;
 
-  constructor(private calendarDataService: CalendarDataService) {}
+  constructor(
+    private calendarDataService: CalendarDataService,
+    private apiService: ApiService
+  ) {}
 
   ngOnInit() {
     this.logDebug('=== GALLERY DEBUG ===');
@@ -64,24 +69,24 @@ export class GalleryComponent implements OnInit {
   private initializeExampleItems() {
     this.galleryItems = [
       {
-        id: 1,
-        image: '',
+        id: `temp-${Date.now()}`, // Temporary ID, will be replaced by backend
+        image: null,
         text: 'You can enter your text for this calendar day here. Describe events, notes or important information.',
-        date: this.calendarDate
+        date: this.calendarDate || '',
+        photos: []
       }
     ];
   }
 
   addGalleryItem() {
-    const newId = this.galleryItems.length > 0 
-      ? Math.max(...this.galleryItems.map(item => item.id)) + 1 
-      : 1;
+    const newId = `temp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     
     const newItem: GalleryItem = {
       id: newId,
-      image: '',
+      image: null,
       text: '',
-      date: this.calendarDate
+      date: this.calendarDate || '',
+      photos: []
     };
     
     this.galleryItems.push(newItem);
@@ -90,7 +95,7 @@ export class GalleryComponent implements OnInit {
     this.emitChanges();
   }
 
-  deleteItem(id: number) {
+  deleteItem(id: string) {
     if (confirm('Do you really want to delete this entry?')) {
       const itemsBefore = this.galleryItems.length;
       this.galleryItems = this.galleryItems.filter(item => item.id !== id);
@@ -103,7 +108,7 @@ export class GalleryComponent implements OnInit {
     }
   }
 
-  onImageUpload(event: Event, itemId: number) {
+  onImageUpload(event: Event, itemId: string) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
       const file = input.files[0];
@@ -128,16 +133,16 @@ export class GalleryComponent implements OnInit {
         fileType: file.type 
       });
       
+      // Convert to base64 for immediate storage
       const reader = new FileReader();
       
       reader.onload = (e) => {
         const item = this.galleryItems.find(item => item.id === itemId);
         if (item && e.target?.result) {
           item.image = e.target.result as string;
-          this.logDebug('Image uploaded successfully:', { 
+          this.logDebug('Image uploaded successfully (base64):', { 
             itemId, 
-            imageLength: item.image.length,
-            imagePreview: item.image.substring(0, 50) + '...' 
+            imageLength: item.image.length 
           });
           this.emitChanges();
         }
@@ -152,46 +157,112 @@ export class GalleryComponent implements OnInit {
     }
   }
 
-  onTextChange(itemId: number, text: string) {
-    const item = this.galleryItems.find(item => item.id === itemId);
-    if (item) {
-      item.text = text;
-      this.logDebug('Text changed:', { 
-        itemId, 
-        textLength: text.length,
-        textPreview: text.substring(0, 50) + (text.length > 50 ? '...' : '')
-      });
-      this.emitChanges();
+  /**
+ * Text input without immediate saving
+ */
+  onTextInput(itemId: string, text: string) {
+  const item = this.galleryItems.find(item => item.id === itemId);
+  if (item) {
+    item.text = text;
+    this.pendingChanges.add(itemId);
     }
   }
 
-  removeImage(itemId: number) {
+  /**
+ * Save text input when leaving the text field
+ */
+onTextBlur(itemId: string) {
+  if (this.pendingChanges.has(itemId)) {
+    this.logDebug('Text field left, saving changes:', { itemId });
+    this.pendingChanges.delete(itemId);
+    this.emitChanges(); // save here
+  }
+}
+
+  removeImage(itemId: string) {
     const item = this.galleryItems.find(item => item.id === itemId);
     if (item) {
-      item.image = '';
+      item.image = null;
       this.logDebug('Image removed:', { itemId });
       this.emitChanges();
     }
   }
 
-  trackByFn(index: number, item: GalleryItem): number {
+  trackByFn(index: number, item: GalleryItem): string {
     return item.id;
   }
 
+  // Updated: Now uses HTTP backend (async operation)
   private emitChanges() {
+    if (!this.calendarDate) {
+      this.logDebug('No calendar date set, skipping save');
+      return;
+    }
+
     const sanitizedData = this.sanitizeDebugData({
       totalItems: this.galleryItems.length,
       items: this.galleryItems
     });
     this.logDebug('Emitting changes:', sanitizedData);
     
-    // Update service directly
-    if (this.calendarDate) {
-      this.calendarDataService.updateGalleryData(this.calendarDate, this.galleryItems);
-    }
+    // Update service with HTTP backend (async)
+    this.isSaving = true;
+    this.errorMessage = null;
+    
+    this.calendarDataService.updateGalleryData(this.calendarDate, this.galleryItems)
+      .subscribe({
+        next: (success) => {
+          this.isSaving = false;
+          if (success) {
+            this.lastSaveTime = new Date();
+            this.logDebug('Data saved to server successfully');
+            
+            // Refresh local data to get real IDs from server
+            this.refreshFromService();
+          }
+        },
+        error: (error) => {
+          this.isSaving = false;
+          this.showError(`Save error: ${error.message}`);
+        }
+      });
     
     // Also emit for parent component compatibility
     this.itemsChanged.emit([...this.galleryItems]);
+  }
+
+  // Refresh data from service (gets real IDs from server)
+  private refreshFromService() {
+    if (this.calendarDate) {
+      const freshData = this.calendarDataService.getGalleryData(this.calendarDate);
+      if (freshData.length > 0) {
+        this.galleryItems = [...freshData];
+        this.logDebug('Refreshed from service with real IDs:', { 
+          count: freshData.length,
+          ids: freshData.map(item => item.id)
+        });
+      }
+    }
+  }
+
+
+
+
+  // Show error message
+  private showError(message: string) {
+    this.errorMessage = message;
+    this.logDebug('Error shown to user:', { message });
+    setTimeout(() => {
+      this.errorMessage = null;
+    }, 5000);
+  }
+
+  // Get full image URL for display
+  getImageUrl(imageUrl: string): string {
+    if (imageUrl.startsWith('data:')) {
+      return imageUrl; // Base64 image
+    }
+    return this.apiService.getFullImageUrl(imageUrl);
   }
 
   // Debug utility methods

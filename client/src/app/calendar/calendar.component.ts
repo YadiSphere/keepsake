@@ -3,7 +3,8 @@ import { Component, Inject, PLATFORM_ID, OnInit, AfterViewInit, ViewChild, Eleme
 import { FormsModule } from '@angular/forms';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
-import { GalleryComponent, GalleryItem } from '../gallery/gallery.component';
+import { GalleryComponent } from '../gallery/gallery.component';
+import { GalleryItem } from '../models/gallery.models';
 import { CalendarDataService } from '../services/calendar-data.service';
 import { Subscription } from 'rxjs';
 
@@ -94,7 +95,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
       // Filter out default placeholder text and empty entries
       const validItems = items.filter(item => 
         (item.text && item.text.trim() !== '' && item.text.trim() !== 'You can enter your text for this calendar day here. Describe events, notes or important information.') || 
-        (item.image && item.image !== '')
+        (item.image && item.image !== '' && item.image !== null)
       );
       
       if (validItems.length > 0) {
@@ -127,8 +128,8 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
             const items = this.calendarDataService.getGalleryData(dateStr);
             // Only count items with actual content (not placeholder text)
             const validItems = items.filter(item => 
-              (item.text && item.text.trim() !== '' && item.text.trim() !== 'Hier können Sie Ihren Text für diesen Kalendertag eingeben. Beschreiben Sie Ereignisse, Notizen oder wichtige Informationen.') || 
-              (item.image && item.image !== '')
+              (item.text && item.text.trim() !== '' && item.text.trim() !== 'You can enter your text for this calendar day here. Describe events, notes or important information.') || 
+              (item.image && item.image !== '' && item.image !== null)
             );
             
             if (validItems.length > 0) {
@@ -177,55 +178,56 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /* === Gallery Integration === */
 
-  // Handle gallery data changes from child component
-  onGalleryItemsChanged(items: GalleryItem[]) {
+  /**
+   * Handle gallery data changes from child component (UPDATED for HTTP backend)
+   */
+  onGalleryItemsChanged(items: GalleryItem[]): void {
     if (this.selectedDate) {
-      // Update data service with new gallery items
-      this.calendarDataService.updateGalleryData(this.selectedDate, items);
-      
-      // Immediately update visual indicator for current date
-      setTimeout(() => {
-        const dayCell = document.querySelector(`.fc-daygrid-day[data-date="${this.selectedDate}"]`) as HTMLElement;
-        if (dayCell) {
-          // Reset styling
-          dayCell.classList.remove('has-gallery-entry');
-          dayCell.removeAttribute('data-entry-count');
-          
-          // Check for valid content (exclude placeholder text)
-          const validItems = items.filter(item => 
-            (item.text && item.text.trim() !== '' && item.text.trim() !== 'Hier können Sie Ihren Text für diesen Kalendertag eingeben. Beschreiben Sie Ereignisse, Notizen oder wichtige Informationen.') || 
-            (item.image && item.image !== '')
-          );
-          
-          if (validItems.length > 0) {
-            dayCell.classList.add('has-gallery-entry');
-            dayCell.setAttribute('data-entry-count', validItems.length.toString());
-            console.log(`Marked ${this.selectedDate} with ${validItems.length} entries`);
-          } else {
-            console.log(`Removed marking from ${this.selectedDate} - no valid entries`);
+      // Update data service with new gallery items (now async)
+      this.calendarDataService.updateGalleryData(this.selectedDate, items)
+        .subscribe({
+          next: (success) => {
+            if (success) {
+              console.log(`Gallery data saved for ${this.selectedDate}: ${items.length} items`);
+              
+              // Update calendar styling
+              setTimeout(() => {
+                this.updateCalendarStyling();
+              }, 100);
+            }
+          },
+          error: (error) => {
+            console.error('Error saving gallery data:', error);
           }
-        }
-      }, 10);
+        });
       
-      console.log(`Gallery data saved for ${this.selectedDate}: ${items.length} total items`);
+      console.log(`Gallery data updated for ${this.selectedDate}: ${items.length} total items`);
     }
   }
 
-  // Get gallery items for specific date
+  /**
+   * Get gallery items for specific date
+   */
   getGalleryItemsForDate(date: string): GalleryItem[] {
-    return this.calendarDataService.getGalleryData(date);
+    const items = this.calendarDataService.getGalleryData(date);
+    return items.map(item => ({
+      ...item,
+      photos: item.photos || []
+    }));
   }
 
-  // Close gallery view
-  closeGallery() {
+  /**
+   * Close gallery view
+   */
+  closeGallery(): void {
     this.showGallery = false;
     this.selectedDate = undefined;
   }
 
-  // Check if date has gallery items
+  /**
+   * Check if date has gallery items
+   */
   hasGalleryItems(date: string): boolean {
     return this.calendarDataService.hasDataForDate(date);
   }
-
- 
-  }
+}

@@ -1,0 +1,193 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+import { 
+  ApiResponse, 
+  GalleryItem, 
+  GalleryByDateResponse,
+  CreateEntryRequest,
+  UpdateEntryRequest,
+  AddPhotoResponse
+} from '../models/gallery.models';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+  private apiUrl = 'http://localhost:3000/api';
+  
+  private httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json'
+    })
+  };
+
+  constructor(private http: HttpClient) {
+    this.logDebug('API Service initialized', { apiUrl: this.apiUrl });
+  }
+
+  /**
+   * GET /api/gallery/dates
+   */
+  getAllDatesWithData(): Observable<string[]> {
+    this.logDebug('API: Getting all dates with data');
+    
+    return this.http.get<ApiResponse<string[]>>(`${this.apiUrl}/gallery/dates`)
+      .pipe(
+        map(response => {
+          this.logDebug('API: getAllDatesWithData success', { 
+            count: response.data?.length || 0 
+          });
+          return response.data || [];
+        }),
+        catchError(error => this.handleError('getAllDatesWithData', error))
+      );
+  }
+
+  /**
+   * GET /api/gallery/date/:date
+   */
+  getGalleryByDate(date: string): Observable<GalleryByDateResponse> {
+    this.logDebug('API: Getting gallery for date', { date });
+    
+    return this.http.get<ApiResponse<GalleryByDateResponse>>(`${this.apiUrl}/gallery/date/${date}`)
+      .pipe(
+        map(response => {
+          const data = response.data || { date, items: [], count: 0 };
+          this.logDebug('API: getGalleryByDate success', { 
+            date, 
+            itemCount: data.count 
+          });
+          return data;
+        }),
+        catchError(error => this.handleError('getGalleryByDate', error))
+      );
+  }
+
+  /**
+   * POST /api/gallery/date/:date
+   */
+  createEntry(date: string, request: CreateEntryRequest): Observable<GalleryItem> {
+    this.logDebug('API: Creating entry', { date, hasText: !!request.text, hasImage: !!request.image });
+    
+    return this.http.post<ApiResponse<GalleryItem>>(`${this.apiUrl}/gallery/date/${date}`, request, this.httpOptions)
+      .pipe(
+        map(response => {
+          this.logDebug('API: createEntry success', { 
+            date, 
+            entryId: response.data?.id 
+          });
+          return response.data!;
+        }),
+        catchError(error => this.handleError('createEntry', error))
+      );
+  }
+
+  /**
+   * PUT /api/gallery/entry/:id
+   */
+  updateEntry(id: string, request: UpdateEntryRequest): Observable<GalleryItem> {
+    this.logDebug('API: Updating entry', { id });
+    
+    return this.http.put<ApiResponse<GalleryItem>>(`${this.apiUrl}/gallery/entry/${id}`, request, this.httpOptions)
+      .pipe(
+        map(response => {
+          this.logDebug('API: updateEntry success', { id });
+          return response.data!;
+        }),
+        catchError(error => this.handleError('updateEntry', error))
+      );
+  }
+
+  /**
+   * DELETE /api/gallery/entry/:id
+   */
+  deleteEntry(id: string): Observable<void> {
+    this.logDebug('API: Deleting entry', { id });
+    
+    return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/gallery/entry/${id}`)
+      .pipe(
+        map(() => {
+          this.logDebug('API: deleteEntry success', { id });
+          return void 0;
+        }),
+        catchError(error => this.handleError('deleteEntry', error))
+      );
+  }
+
+  /**
+   * POST /api/gallery/entry/:entryId/photo
+   */
+  addPhoto(entryId: string, file: File, caption?: string): Observable<AddPhotoResponse> {
+    this.logDebug('API: Adding photo', { 
+      entryId, 
+      fileName: file.name, 
+      fileSize: file.size 
+    });
+    
+    const formData = new FormData();
+    formData.append('image', file);  // Your backend expects 'image' field
+    if (caption) {
+      formData.append('caption', caption);
+    }
+
+    return this.http.post<ApiResponse<AddPhotoResponse>>(`${this.apiUrl}/gallery/entry/${entryId}/photo`, formData)
+      .pipe(
+        map(response => {
+          this.logDebug('API: addPhoto success', { 
+            entryId, 
+            photoId: response.data?.id 
+          });
+          return response.data!;
+        }),
+        catchError(error => this.handleError('addPhoto', error))
+      );
+  }
+
+  /**
+   * Get full URL for uploaded photo
+   */
+  getFullImageUrl(imageUrl: string): string {
+    if (imageUrl.startsWith('http')) {
+      return imageUrl;
+    }
+    // backend serves files at root level (not /api)
+    const baseUrl = environment.apiUrl.replace('/api', '');
+    return `${baseUrl}${imageUrl}`;
+  }
+
+  /**
+   * Handle HTTP errors
+   */
+  private handleError(operation: string, error: HttpErrorResponse) {
+    let errorMessage = 'An unknown error occurred';
+    
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = `Client error in ${operation}: ${error.error.message}`;
+    } else {
+      if (error.error && error.error.message) {
+        errorMessage = error.error.message;
+      } else {
+        errorMessage = `Server error in ${operation}: ${error.status} ${error.message}`;
+      }
+    }
+    
+    this.logDebug('API Error', { operation, errorMessage });
+    return throwError(() => new Error(errorMessage));
+  }
+
+  /**
+   * Debug logging
+   */
+  private logDebug(message: string, data?: any) {
+    if (environment.debugMode) {
+      if (data !== undefined) {
+        console.log(`[API] ${message}`, data);
+      } else {
+        console.log(`[API] ${message}`);
+      }
+    }
+  }
+}
