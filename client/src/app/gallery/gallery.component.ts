@@ -19,6 +19,7 @@ export class GalleryComponent implements OnInit {
 
   galleryItems: GalleryItem[] = [];
   private readonly debugMode = this.isDebugMode();
+  private pendingChanges = new Set<string>();
   
   // Status tracking for HTTP operations
   isSaving = false;
@@ -156,18 +157,27 @@ export class GalleryComponent implements OnInit {
     }
   }
 
-  onTextChange(itemId: string, text: string) {
-    const item = this.galleryItems.find(item => item.id === itemId);
-    if (item) {
-      item.text = text;
-      this.logDebug('Text changed:', { 
-        itemId, 
-        textLength: text.length,
-        textPreview: text.substring(0, 50) + (text.length > 50 ? '...' : '')
-      });
-      this.emitChanges();
+  /**
+ * Text input without immediate saving
+ */
+  onTextInput(itemId: string, text: string) {
+  const item = this.galleryItems.find(item => item.id === itemId);
+  if (item) {
+    item.text = text;
+    this.pendingChanges.add(itemId);
     }
   }
+
+  /**
+ * Save text input when leaving the text field
+ */
+onTextBlur(itemId: string) {
+  if (this.pendingChanges.has(itemId)) {
+    this.logDebug('Text field left, saving changes:', { itemId });
+    this.pendingChanges.delete(itemId);
+    this.emitChanges(); // save here
+  }
+}
 
   removeImage(itemId: string) {
     const item = this.galleryItems.find(item => item.id === itemId);
@@ -235,32 +245,8 @@ export class GalleryComponent implements OnInit {
     }
   }
 
-  // Manual save method
-  saveData() {
-    this.emitChanges();
-  }
 
-  // Migration helper
-  migrateLocalStorageData() {
-    this.logDebug('Starting localStorage migration...');
-    this.calendarDataService.migrateFromLocalStorage()
-      .subscribe({
-        next: (success) => {
-          if (success) {
-            this.logDebug('Migration completed successfully');
-            alert('Migration completed! Your localStorage data has been moved to the server.');
-            this.refreshFromService();
-          } else {
-            this.logDebug('No localStorage data found to migrate');
-            alert('No localStorage data found to migrate.');
-          }
-        },
-        error: (error) => {
-          this.logDebug('Migration failed:', { error: error.message });
-          alert(`Migration failed: ${error.message}`);
-        }
-      });
-  }
+
 
   // Show error message
   private showError(message: string) {
