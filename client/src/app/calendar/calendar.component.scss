@@ -70,8 +70,8 @@
 
 // Today with gallery content - special styling
 ::ng-deep .fc-day-today.has-gallery-entry {
-  background-color: rgba(255, 193, 7, 0.6) !important; // Stronger yellow
-  border: 2px solid #ff9800 !important; // Orange border
+  background-color: rgba(252, 252, 238, 0.6) !important; // Stronger yellow
+  border: 2px solid #ff9800  !important; // Orange border
   
   &::after {
     background-color: #ff9800 !important; 
@@ -81,7 +81,7 @@
 
 // Hover effects for gallery days
 ::ng-deep .fc-daygrid-day.has-gallery-entry:hover {
-  background-color: #b5eff0 !important;
+  background-color: #78cbcb !important;
   transform: scale(1.02);
   transition: all 0.2s ease;
 }
