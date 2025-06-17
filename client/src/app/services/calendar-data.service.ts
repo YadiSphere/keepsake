@@ -29,7 +29,7 @@ export class CalendarDataService {
 
   /**
    * Updates gallery data for a specific date
-   * Saves to HTTP backend
+   * Saves to HTTP backend using delete+create approach (needed for proper delete functionality)
    * @param date - Date string in format 'YYYY-MM-DD'
    * @param items - Array of gallery items for that date
    * @returns Observable<boolean> - Success status
@@ -38,26 +38,38 @@ export class CalendarDataService {
     this.logDebug('Updating gallery data', { date, itemCount: items.length });
     
     return new Observable(observer => {
-      //  Get existing entries for this date and delete them
+      // Get existing entries for this date and delete them first
+      // This is needed so that deleted items are actually removed from server
       this.apiService.getGalleryByDate(date).pipe(
         switchMap(response => {
-          // Delete existing entries
+          // Delete existing entries (with error handling for missing entries)
           if (response.items.length === 0) {
             this.logDebug('No existing entries to delete', { date });
             return of([]);
           }
           
           this.logDebug('Deleting existing entries', { date, count: response.items.length });
+          
+          // Delete each entry with error handling (ignore 404 errors)
           const deleteRequests = response.items.map(item => 
-            this.apiService.deleteEntry(item.id)
+            this.apiService.deleteEntry(item.id).pipe(
+              catchError(error => {
+                this.logDebug('Error deleting entry (ignoring)', { 
+                  entryId: item.id, 
+                  error: error.message 
+                });
+                // Ignore delete errors and continue
+                return of(null);
+              })
+            )
           );
           
           return forkJoin(deleteRequests);
         }),
         switchMap(() => {
-          //  Create new entries
+          // Create new entries from current items
           if (items.length === 0) {
-            this.logDebug('No new items to create', { date });
+            this.logDebug('No new items to create (all items were deleted)', { date });
             return of([]);
           }
           

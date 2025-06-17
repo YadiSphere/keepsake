@@ -11,10 +11,7 @@ const photoSchema = new Schema({
     type: String,
     required: true
   },
-  caption: {
-    type: String,
-    default: ''  /*to make sure that caption is always present as a string (empty if necessary) so that you never have to check for undefined in the front-/backend*/
-  }
+
 }, {
   timestamps: true // createdAt and updatedAt
 });
