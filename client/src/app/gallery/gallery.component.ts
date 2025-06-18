@@ -115,9 +115,9 @@ export class GalleryComponent implements OnInit {
       const file = input.files[0];
       
       // Validate file size
-      const maxSize = 5 * 1024 * 1024; // 5MB
+      const maxSize = 10 * 1024 * 1024; // 10MB
       if (file.size > maxSize) {
-        alert('The file is too large. Please select an image smaller than 5MB.');
+        alert('The file is too large. Please select an image smaller than 10MB.');
         return;
       }
       
