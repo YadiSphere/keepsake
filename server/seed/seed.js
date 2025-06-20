@@ -32,7 +32,7 @@ const entries = [
 const photos = [
   { entry: null,
     imageUrl: 'https://example.com/stanley-park.jpg', 
-    caption: 'Stanley Park' },
+    },
 
 ];
 
@@ -98,7 +98,7 @@ async function seed() {
     // insert photo
     for (const p of photos) {
       await PhotoModel.updateOne(
-        { entry: p.entry, caption: p.caption }, 
+        { entry: p.entry }, 
         { $setOnInsert: p },
         { upsert: true }
       );
