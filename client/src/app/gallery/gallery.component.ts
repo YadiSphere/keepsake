@@ -364,26 +364,23 @@ export class GalleryComponent implements OnInit {
  
 // Get full image URL for display
 getImageUrl(imageUrl: string): string {
-  console.log('[Gallery] getImageUrl called:', {
-    input: imageUrl,
-    type: typeof imageUrl,
-    isNull: imageUrl === null,
-    isUndefined: imageUrl === undefined,
-    isEmpty: imageUrl === '',
-    startsWithData: imageUrl?.startsWith('data:'),
-    startsWithHttp: imageUrl?.startsWith('http'),
-    startsWithSlash: imageUrl?.startsWith('/')
-  });
-  
-  if (imageUrl?.startsWith('data:')) {
-    console.log('[Gallery] Returning base64 image');
-    return imageUrl; // Base64 image
+  if (!imageUrl) return '';
+
+  // Base64 images
+  if (imageUrl.startsWith('data:')) {
+    return imageUrl;
   }
-  
-  const fullUrl = this.apiService.getFullImageUrl(imageUrl);
-  console.log('[Gallery] Final URL from API service:', fullUrl);
-  
-  return fullUrl;
+
+  // Already full URLs
+  if (imageUrl.startsWith('http')) {
+    return imageUrl;
+  }
+  // Relative URLs - convert to full URL
+  if (imageUrl.startsWith('/')) {
+    return `http://localhost:3000${imageUrl}`;
+  }
+  // Fallback
+  return `http://localhost:3000/${imageUrl}`;
 }
 
   // Debug utility methods

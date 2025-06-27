@@ -60,11 +60,14 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    // Wait for DOM to be ready before adding listeners
-    setTimeout(() => {
-      this.addDateClickListeners();
-      this.updateCalendarStyling();  // Apply initial styling
-    }, 500);
+    // Only execute in browser environment
+    if (isPlatformBrowser(this.platformId)) {
+      // Wait for DOM to be ready before adding listeners
+      setTimeout(() => {
+        this.addDateClickListeners();
+        this.updateCalendarStyling();  // Apply initial styling
+      }, 500);
+    }
   }
 
   ngOnDestroy() {
@@ -76,9 +79,11 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Triggered when user navigates between months
   private onDatesSet() {
-    setTimeout(() => {
-      this.updateCalendarStyling();  // Re-apply styling for new month
-    }, 100);
+    if (isPlatformBrowser(this.platformId)) {
+      setTimeout(() => {
+        this.updateCalendarStyling();  // Re-apply styling for new month
+      }, 100);
+    }
   }
 
   // Style individual day cells when they're created
@@ -109,6 +114,11 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Update styling for all visible day cells
   private updateCalendarStyling() {
+    // ⚠️ WICHTIGSTE ÄNDERUNG: Nur im Browser ausführen
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     setTimeout(() => {
       const allDayCells = document.querySelectorAll('.fc-daygrid-day[data-date]');
       
@@ -148,6 +158,11 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Add click listeners to calendar dates
   private addDateClickListeners() {
+    // ⚠️ WICHTIGSTE ÄNDERUNG: Nur im Browser ausführen
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     const calendarElement = document.querySelector('full-calendar');
     if (calendarElement) {
       calendarElement.addEventListener('click', (event: Event) => {
