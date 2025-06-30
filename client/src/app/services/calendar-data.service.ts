@@ -25,8 +25,7 @@ export class CalendarDataService {
     private apiService: ApiService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
-    console.log('SERVICE CONSTRUCTOR #' + Math.random().toString().substr(2,6));
-
+  
     // Load existing data from HTTP backend when service starts
     this.logDebug('CalendarDataService initialized with HTTP backend');
     this.loadFromServer();
