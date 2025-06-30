@@ -5,6 +5,9 @@ import { CalendarDataService } from '../services/calendar-data.service';
 import { ApiService } from '../services/api.service';
 import { GalleryItem } from '../models/gallery.models';
 
+//Bootstrap Modal Interface
+declare var bootstrap: any;
+
 @Component({
   selector: 'app-gallery',
   standalone: true,
@@ -27,6 +30,11 @@ export class GalleryComponent implements OnInit {
   errorMessage: string | null = null;
   isUploading = false;
 
+  //Modal property for ID
+  itemToDeleteId: string = '';
+  // Bootstrap Modal Instance
+  private deleteModal: any;
+
   constructor(
     private calendarDataService: CalendarDataService,
     private apiService: ApiService
@@ -37,8 +45,11 @@ export class GalleryComponent implements OnInit {
     this.logDebug('Date clicked:', this.calendarDate);
     this.logDebug('existingItems:', this.sanitizeDebugData({ 
       length: this.existingItems.length,
-      items: this.existingItems 
+      items: this.existingItems
     }));
+
+    //Initialize bootstrap Modal
+    this.initializeModal();
 
     // Load existing items or initialize example items
     if (this.existingItems.length > 0) {
@@ -64,6 +75,16 @@ export class GalleryComponent implements OnInit {
       length: this.galleryItems.length,
       items: this.galleryItems
     }));
+  }
+
+  // Initialize Bootstrap Modal
+  private initializeModal() {
+    setTimeout(() => {
+      const modalElement = document.getElementById('deleteConfirmModal');
+      if (modalElement) {
+        this.deleteModal = new bootstrap.Modal(modalElement);
+      }
+    }, 100);
   }
 
   private initializeExampleItems() {
@@ -95,20 +116,47 @@ export class GalleryComponent implements OnInit {
     this.emitChanges();
   }
 
-  deleteItem(id: string) {
-    if (confirm('Do you really want to delete this entry?')) {
+  // Show Bootstrap Modal
+  showDeleteConfirmation(id: string) {
+    this.itemToDeleteId = id;
+    
+    if (this.deleteModal) {
+      this.deleteModal.show();
+    } else {
+      // Fallback to browser confirm
+      if (confirm('Do you really want to delete this entry?')) {
+        this.confirmDelete();
+      }
+    }
+    
+    this.logDebug('Delete confirmation shown for item:', { id });
+  }
+
+  // Confirm delete from modal
+  confirmDelete() {
+    if (this.itemToDeleteId) {
       const itemsBefore = this.galleryItems.length;
-      this.galleryItems = this.galleryItems.filter(item => item.id !== id);
+      this.galleryItems = this.galleryItems.filter(item => item.id !== this.itemToDeleteId);
+      
       this.logDebug('Deleted item:', { 
-        deletedId: id, 
+        deletedId: this.itemToDeleteId, 
         itemsBefore, 
         itemsAfter: this.galleryItems.length 
       });
+      
       this.emitChanges();
     }
+    
+    // Close modal and reset
+    if (this.deleteModal) {
+      this.deleteModal.hide();
+    }
+    this.itemToDeleteId = '';
   }
 
-  // Ersetze die onImageUpload Methode mit dieser verbesserten Version:
+ 
+
+  // Upload Image
   onImageUpload(event: Event, itemId: string) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
