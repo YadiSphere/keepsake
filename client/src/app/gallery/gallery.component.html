@@ -58,7 +58,7 @@
             <button 
               type="button"
               class="btn btn-danger btn-sm action-btn delete-btn"
-              (click)="deleteItem(item.id)">
+              (click)="showDeleteConfirmation(item.id)">
               <i class="fas fa-times"></i>
             </button>
           </div>
@@ -105,5 +105,41 @@
       <i class="fas fa-plus me-2"></i>
       Add first entry
     </button>
+  </div>
+</div>
+
+<!--  Bootstrap Modal for Delete Confirmation -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteConfirmModalLabel">
+          <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+          Delete Entry
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <p class="mb-0">
+          Do you really want to delete this gallery entry? 
+          <br><strong>This action cannot be undone.</strong>
+        </p>
+      </div>
+      
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>
+          Cancel
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">
+          <i class="fas fa-trash me-1"></i>
+          Delete
+        </button>
+      </div>
+    </div>
   </div>
 </div>

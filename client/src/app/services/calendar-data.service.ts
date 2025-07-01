@@ -1,12 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, forkJoin, of } from 'rxjs';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, tap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { GalleryItem, GalleryPhoto, CreateEntryRequest } from '../models/gallery.models';
 
 /**
- * Service that manages calendar gallery data
- * Uses HTTP backend instead of localStorage and provides reactive updates
+ * Service that manages calendar gallery data via HTTP backend
  */
 @Injectable({
   providedIn: 'root'
@@ -15,13 +15,17 @@ export class CalendarDataService {
   // Internal storage: Maps date strings to arrays of gallery items
   private galleryDataMap = new Map<string, GalleryItem[]>();
   
-  // Recognizable(Observable) subject that notifies components when data changes
+  // Observable subject that notifies components when data changes
   private dataSubject = new BehaviorSubject<Map<string, GalleryItem[]>>(new Map());
   
-  // Public Recognizable(observable) that components can subscribe to for data updates
+  // Public observable that components can subscribe to for data updates
   public data$ = this.dataSubject.asObservable();
 
-  constructor(private apiService: ApiService) {
+  constructor(
+    private apiService: ApiService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+  
     // Load existing data from HTTP backend when service starts
     this.logDebug('CalendarDataService initialized with HTTP backend');
     this.loadFromServer();
@@ -29,43 +33,51 @@ export class CalendarDataService {
 
   /**
    * Updates gallery data for a specific date
-   * Saves to HTTP backend
    * @param date - Date string in format 'YYYY-MM-DD'
    * @param items - Array of gallery items for that date
    * @returns Observable<boolean> - Success status
    */
   updateGalleryData(date: string, items: GalleryItem[]): Observable<boolean> {
-    this.logDebug('Updating gallery data', { date, itemCount: items.length });
+    this.logDebug('Starting update', { date, itemCount: items.length });
     
     return new Observable(observer => {
-      //  Get existing entries for this date and delete them
+      // Step 1: Get existing entries
       this.apiService.getGalleryByDate(date).pipe(
         switchMap(response => {
-          // Delete existing entries
-          if (response.items.length === 0) {
-            this.logDebug('No existing entries to delete', { date });
+          const existingItems = response['data']?.items || response.items || [];
+          
+          // Step 2: Delete existing entries
+          if (existingItems && existingItems.length > 0) {
+            console.log(`Deleting ${existingItems.length} existing entries for ${date}`);
+            
+            const deleteRequests = existingItems.map((item: { id: string; }) => 
+              this.apiService.deleteEntry(item.id).pipe(
+                tap(() => console.log(` Deleted entry ${item.id}`)),
+                catchError(error => {
+                  console.error(`Failed to delete entry ${item.id}:`, error);
+                  throw error;
+                })
+              )
+            );
+            
+            return forkJoin(deleteRequests);
+          } else {
+            console.log(`No existing entries to delete for ${date}`);
             return of([]);
           }
-          
-          this.logDebug('Deleting existing entries', { date, count: response.items.length });
-          const deleteRequests = response.items.map(item => 
-            this.apiService.deleteEntry(item.id)
-          );
-          
-          return forkJoin(deleteRequests);
         }),
         switchMap(() => {
-          //  Create new entries
+          // Step 3: Create new entries
           if (items.length === 0) {
-            this.logDebug('No new items to create', { date });
+            console.log(`No new items to create for ${date}`);
             return of([]);
           }
           
-          this.logDebug('Creating new entries', { date, count: items.length });
+          console.log(`Creating ${items.length} new entries for ${date}`);
           const createRequests = items.map(item => {
             const request: CreateEntryRequest = {
               text: item.text,
-              image: item.image || undefined // Convert null to undefined
+              image: item.image || undefined
             };
             return this.apiService.createEntry(date, request);
           });
@@ -74,22 +86,17 @@ export class CalendarDataService {
         })
       ).subscribe({
         next: (createdItems) => {
-          this.logDebug('Successfully saved items to server', { 
-            date, 
-            savedCount: createdItems.length 
-          });
+          console.log(`Successfully updated ${date} with ${createdItems.length} items`);
           
-          // Update local storage in memory
+          // Update local cache and notify subscribers
           this.galleryDataMap.set(date, createdItems);
-          
-          // Notify all subscribers about the change
           this.dataSubject.next(new Map(this.galleryDataMap));
           
           observer.next(true);
           observer.complete();
         },
         error: (error) => {
-          this.logDebug('Error updating gallery data', { date, error: error.message });
+          console.error(`Failed to update ${date}:`, error);
           observer.error(error);
         }
       });
@@ -261,107 +268,6 @@ export class CalendarDataService {
   }
 
   /**
-   * Migration helper: Import data from localStorage
-   * @param legacyData - Old data format as plain object
-   * @returns Observable<boolean> - Success status
-   */
-  importLegacyData(legacyData: { [key: string]: any[] }): Observable<boolean> {
-    this.logDebug('Starting legacy data import', { 
-      dateCount: Object.keys(legacyData).length 
-    });
-    
-    return new Observable(observer => {
-      const migrationPromises: Observable<boolean>[] = [];
-
-      Object.entries(legacyData).forEach(([date, items]) => {
-        if (items && items.length > 0) {
-          // Convert old format to new format
-          const convertedItems: GalleryItem[] = items.map((item: any, index: number) => ({
-            id: `temp-${Date.now()}-${index}`, // Temporary ID, will be replaced by backend
-            text: item.text || '',
-            image: item.image || null,
-            date: date,
-            photos: []
-          }));
-          
-          migrationPromises.push(this.updateGalleryData(date, convertedItems));
-        }
-      });
-
-      if (migrationPromises.length === 0) {
-        this.logDebug('No legacy data to migrate');
-        observer.next(false);
-        observer.complete();
-        return;
-      }
-
-      forkJoin(migrationPromises).subscribe({
-        next: () => {
-          this.logDebug('Successfully migrated legacy data to server');
-          observer.next(true);
-          observer.complete();
-        },
-        error: (error) => {
-          this.logDebug('Error migrating legacy data', { error: error.message });
-          observer.error(error);
-        }
-      });
-    });
-  }
-
-  /**
-   * Load data from localStorage and migrate to server
-   */
-  migrateFromLocalStorage(): Observable<boolean> {
-    return new Observable(observer => {
-      try {
-        // Try new format first
-        const stored = localStorage.getItem('calendarGalleryData');
-        if (stored) {
-          const dataObject = JSON.parse(stored);
-          this.importLegacyData(dataObject).subscribe({
-            next: (success) => {
-              if (success) {
-                this.logDebug('Migration completed - localStorage data moved to server');
-              }
-              observer.next(success);
-              observer.complete();
-            },
-            error: (error) => observer.error(error)
-          });
-          return;
-        }
-
-        // Try old format
-        const oldData = localStorage.getItem('calendarGallery');
-        if (oldData) {
-          const parsedOldData = JSON.parse(oldData);
-          this.importLegacyData(parsedOldData).subscribe({
-            next: (success) => {
-              if (success) {
-                this.logDebug('Migration from old format completed');
-              }
-              observer.next(success);
-              observer.complete();
-            },
-            error: (error) => observer.error(error)
-          });
-          return;
-        }
-
-        // No localStorage data found
-        this.logDebug('No localStorage data found to migrate');
-        observer.next(false);
-        observer.complete();
-
-      } catch (e) {
-        this.logDebug('Error reading localStorage for migration', { error: e });
-        observer.error(e);
-      }
-    });
-  }
-
-  /**
    * Force refresh data from server
    */
   refreshFromServer(): Observable<boolean> {
@@ -390,8 +296,8 @@ export class CalendarDataService {
    * Debug logging (only in development mode)
    */
   private logDebug(message: string, data?: any) {
-    // Check for debug mode - in browser environment only
-    const isDebugMode = typeof window !== 'undefined' && 
+    // SSR-safe debug check
+    const isDebugMode = isPlatformBrowser(this.platformId) && 
                        (window.location.hostname === 'localhost' || 
                         window.location.hostname.includes('127.0.0.1') ||
                         window.location.port === '4200');

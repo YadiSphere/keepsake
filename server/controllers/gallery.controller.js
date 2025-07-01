@@ -197,8 +197,7 @@ export class GalleryController {
       if (photos && photos.length > 0) {
         galleryItem.photos = photos.map(photo => ({
           id: photo._id.toString(),
-          imageUrl: photo.ImageUrl || '',
-          caption: photo.caption || ''
+          imageUrl: photo.ImageUrl || ''
         }));
       }
 
@@ -250,56 +249,56 @@ export class GalleryController {
   }
 
   // POST /api/gallery/entry/:entryId/photo - Add photo to existing entry
-  static async addPhoto(req, res) {
-    try {
-      const { entryId } = req.params;
-      const { caption } = req.body;
-      const file = req.file; // From multer middleware
+static async addPhoto(req, res) {
+  try {
+    const { entryId } = req.params;
+    const file = req.file;
 
-      if (!file) {
-        return res.status(400).json({
-          success: false,
-          message: 'No image file provided'
-        });
-      }
-
-      // Check if entry exists
-      const entry = await EntryModel.findById(entryId);
-      if (!entry) {
-        return res.status(404).json({
-          success: false,
-          message: 'Entry not found'
-        });
-      }
-
-      // Create image URL (served by express.static)
-      const imageUrl = `/uploads/${file.filename}`;
-
-      // Save photo to database
-      const newPhoto = new PhotoModel({
-        entry: entryId,
-        ImageUrl: imageUrl,
-        caption: caption || ''
-      });
-
-      await newPhoto.save();
-
-      res.status(201).json({
-        success: true,
-        data: {
-          id: newPhoto._id.toString(),
-          imageUrl: newPhoto.ImageUrl,
-          caption: newPhoto.caption
-        },
-        message: 'Photo added successfully'
-      });
-    } catch (error) {
-      console.error('Error adding photo:', error);
-      res.status(500).json({
+    if (!file) {
+      return res.status(400).json({
         success: false,
-        message: 'Error adding photo',
-        error: error.message
+        message: 'No image file provided'
       });
     }
+
+    // Check if entry exists
+    const entry = await EntryModel.findById(entryId);
+    if (!entry) {
+      return res.status(404).json({
+        success: false,
+        message: 'Entry not found'
+      });
+    }
+
+    // Create image URL (served by express.static)
+    const imageUrl = `/uploads/${file.filename}`;
+
+    // Save photo to database
+    const newPhoto = new PhotoModel({
+      entry: entryId,
+      ImageUrl: imageUrl
+    });
+
+ 
+
+    await newPhoto.save();
+
+
+    res.status(201).json({
+      success: true,
+      data: {
+        id: newPhoto._id.toString(),
+        imageUrl: newPhoto.ImageUrl,
+        caption: newPhoto.caption
+      },
+      message: 'Photo added successfully'
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Error adding photo',
+      error: error.message
+    });
   }
+}
 }

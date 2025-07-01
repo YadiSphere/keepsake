@@ -32,6 +32,7 @@ export interface ApiResponse<T> {
  * Gallery by Date Response - GET /api/gallery/date/:date
  */
 export interface GalleryByDateResponse {
+  [x: string]: any;
   date: string;           
   items: GalleryItem[];   
   count: number;          

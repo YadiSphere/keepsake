@@ -119,43 +119,82 @@ export class ApiService {
 
   /**
    * POST /api/gallery/entry/:entryId/photo
+   * 
    */
   addPhoto(entryId: string, file: File, caption?: string): Observable<AddPhotoResponse> {
     this.logDebug('API: Adding photo', { 
       entryId, 
       fileName: file.name, 
-      fileSize: file.size 
+      fileSize: file.size,
+      url: `${this.apiUrl}/gallery/entry/${entryId}/photo`
     });
     
     const formData = new FormData();
-    formData.append('image', file);  // Your backend expects 'image' field
+    formData.append('image', file);  // Backend expects 'image' field
     if (caption) {
       formData.append('caption', caption);
     }
 
-    return this.http.post<ApiResponse<AddPhotoResponse>>(`${this.apiUrl}/gallery/entry/${entryId}/photo`, formData)
+    //  Backend returns the format directly
+    return this.http.post<{success: boolean, data: AddPhotoResponse, message: string}>(`${this.apiUrl}/gallery/entry/${entryId}/photo`, formData)
       .pipe(
         map(response => {
           this.logDebug('API: addPhoto success', { 
             entryId, 
-            photoId: response.data?.id 
+            photoId: response.data?.id,
+            imageUrl: response.data?.imageUrl
           });
-          return response.data!;
+          
+          if (!response.success || !response.data) {
+            throw new Error(response.message || 'Photo upload failed');
+          }
+          
+          return response.data;
         }),
         catchError(error => this.handleError('addPhoto', error))
       );
   }
 
+
+/**
+ * Get full URL for uploaded photo 
+ */
+getFullImageUrl(imageUrl: string): string {
+  console.log('🖼️ [API] getFullImageUrl input:', imageUrl); // Debug
+  
+  if (!imageUrl) {
+    console.log('🖼️ [API] Empty imageUrl, returning empty string');
+    return '';
+  }
+  
+  if (imageUrl.startsWith('http')) {
+    console.log('🖼️ [API] Already absolute URL:', imageUrl);
+    return imageUrl; 
+  }
+  
+  if (imageUrl.startsWith('data:')) {
+    console.log('🖼️ [API] Base64 image detected');
+    return imageUrl; // Base64 image
+  }
+  
+  // ✅ FIX: Use hardcoded backend URL since environment.apiUrl is empty
+  const baseUrl = 'http://localhost:3000'; // Direct to backend server
+  const fullUrl = `${baseUrl}${imageUrl}`;
+  
+  console.log('🖼️ [API] URL Generation (FIXED):', {
+    environment_apiUrl: environment.apiUrl,
+    baseUrl_hardcoded: baseUrl,
+    imageUrl: imageUrl,
+    finalUrl: fullUrl
+  });
+  
+  return fullUrl;
+}
   /**
-   * Get full URL for uploaded photo
+   * Get API URL (for debugging)
    */
-  getFullImageUrl(imageUrl: string): string {
-    if (imageUrl.startsWith('http')) {
-      return imageUrl;
-    }
-    // backend serves files at root level (not /api)
-    const baseUrl = environment.apiUrl.replace('/api', '');
-    return `${baseUrl}${imageUrl}`;
+  getApiUrl(): string {
+    return this.apiUrl;
   }
 
   /**
@@ -174,7 +213,13 @@ export class ApiService {
       }
     }
     
-    this.logDebug('API Error', { operation, errorMessage });
+    this.logDebug('API Error', { 
+      operation, 
+      errorMessage, 
+      status: error.status,
+      url: error.url 
+    });
+    
     return throwError(() => new Error(errorMessage));
   }
 

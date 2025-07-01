@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg bg-body-tertiary">
   <div class="container-fluid">
     <!-- App Brand -->
-    <a class="navbar-brand" href="#">VacatiMage</a>
+    <a class="navbar-brand fw-bold" href="#">•K•</a>
     
     <!-- Mobile Menu Toggle Button -->
     <button class="navbar-toggler" type="button" 
@@ -12,16 +12,56 @@
             aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
-    
-    <!-- Navigation Links -->
+
+    <!-- ⚠️ NEU: Navigation Links -->
     <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav">
-        <!-- Active navigation item -->
+      <ul class="navbar-nav ms-auto">
         <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">About Me</a>
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">
+            <i class="fas fa-info-circle me-1"></i>
+            About
+          </a>
         </li>
-        
       </ul>
     </div>
   </div>
 </nav>
+
+<!--  About Modal  -->
+<div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h5 class="modal-title" id="aboutModalLabel">
+          <i class="fas fa-info-circle text-primary me-2"></i>
+          About Keepsake
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <p class="mb-3">
+          <strong>Keepsake</strong> is a simple app to keep track of your travels and memories.
+        </p>
+        
+        <p class="mb-3">
+          Click on any date to add notes and photos from your trips. 
+          Perfect for documenting vacations or weekend adventures!
+        </p>
+        
+        <p class="text-muted small">
+          Made as a personal project to practice web development.
+        </p>
+      </div>
+      
+      <!-- Modal Footer -->
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
