@@ -1,13 +1,15 @@
 /* === FullCalendar Global Styles === 
-* - ::ng-deep ->allows global styles to be applied to nested library components such as FullCalendar in Angular components
+* - ::ng-deep -> allows global styles to be applied to nested library components such as FullCalendar in Angular components
 * - .fc -> main wrapper element of FullCalendar
-* - !imprtant: safely overwrites the default style of FullCalendar
+* - !important: safely overwrites the default style of FullCalendar
 */
 
 ::ng-deep .fc {
   background-color: transparent;
   font-family: 'Arial', sans-serif;
-  padding: 1rem;           // More space around calendar
+  padding: 0.25rem;           // Minimal padding
+  height: calc(100vh - 180px); // Maximum height based on viewport
+  max-height: 650px;          // Fallback maximum
 }
 
 ::ng-deep .fc-scrollgrid {
@@ -23,8 +25,8 @@
   cursor: pointer;
   transition: background-color 0.2s ease;
   border: none !important; 
-  border-radius: 12px;
-  padding: 0.5rem;        // More space in day cells
+  border-radius: 8px;         // More compact
+  padding: 0.25rem;           // Reduced padding
 }
 
 ::ng-deep .fc-daygrid-day:hover {
@@ -125,7 +127,7 @@
 
 /* === Toolbar Spacing === */
 ::ng-deep .fc-toolbar {
-  margin-bottom: 1.5rem;    // More space under buttons
+  margin-bottom: 0.5rem;    // Reduced for less space
 }
 
 /* === Entry Form Styles (Legacy) === */
@@ -205,10 +207,10 @@
 // Desktop
 @media (min-width: 1200px) {
   .calendar-wrapper {
-    padding: 3rem 2rem;     // More space on large screens
+    padding: 0.5rem 2rem;     // Minimal top padding
     
     .calendar-content {
-      padding: 3rem;        // More inner space
+      padding: 0.5rem 3rem 1rem 3rem;  // Very reduced
     }
   }
 }
@@ -216,20 +218,69 @@
 // Tablet
 @media (min-width: 768px) and (max-width: 1199px) {
   .calendar-wrapper {
-    padding: 2rem 1.5rem;
+    padding: 0.25rem 1.5rem;    // Minimal padding
     
     .calendar-content {
-      padding: 2rem;
+      padding: 0.25rem 2rem 1rem 2rem;
     }
   }
 }
 
+// Mobile
+@media (max-width: 767px) {
+  .calendar-wrapper {
+    padding: 0.25rem 1rem;
+    
+    .calendar-content {
+      padding: 0.25rem 1rem;
+    }
+  }
+  
+  // Adjust calendar on mobile devices
+  ::ng-deep .fc {
+    height: calc(100vh - 150px);
+    max-height: 500px;
+  }
+}
 
 /* === Page Title Styling === */
 h2.text-body-color {
-
   font-weight: 600;         // Slightly bolder
   color: #495057 !important; // Consistent color
-  margin-bottom: 2rem;      // More space below
+  margin-bottom: 0.5rem;    // Minimal margin
+  margin-top: 0;            // No top margin
 }
 
+/* === Container for optimal height === */
+.calendar-container {
+  height: calc(100vh - 120px); // Adjusted to navbar height
+  overflow: hidden;
+}
+
+/* === Additional optimizations === */
+body, html {
+  margin: 0;
+  padding: 0;
+}
+
+// Remove additional margins from Bootstrap containers
+.container, .container-fluid {
+  padding-top: 0 !important;
+}
+
+// Optimization for very small screens
+@media (max-height: 600px) {
+  ::ng-deep .fc {
+    height: calc(100vh - 120px);
+    max-height: 400px;
+  }
+  
+  .calendar-wrapper {
+    padding: 0.25rem !important;
+  }
+  
+  h2.text-body-color {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+  }
+}

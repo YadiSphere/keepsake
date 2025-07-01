@@ -77,7 +77,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
         center: 'prev,next today title',
         right: '',
       },
-      locale: 'de',
+      locale: 'en', // UPDATED: Changed from 'de' to 'en'
       height: 'auto',
       dayCellClassNames: 'clickable-date',
       dayCellDidMount: this.styleDayCell.bind(this),

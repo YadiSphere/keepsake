@@ -1,9 +1,14 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
+<nav class="navbar navbar-expand-lg bg-body-tertiary py-3">
   <div class="container-fluid">
-    <!-- App Brand -->
-    <a class="navbar-brand fw-bold" href="#">•K•</a>
     
-    <!-- Mobile Menu Toggle Button -->
+    <!-- LEFT: Ocean-Text Branding -->
+    <div class="navbar-brand-section">
+      <a [routerLink]="authService.isLoggedIn() ? '/myCalendar' : '/'" class="navbar-ocean-brand">
+        <h2 class="image-filled-text-navbar">•Keepsake•</h2>
+      </a>
+    </div>
+    
+    <!-- Mobile Menu Toggle -->
     <button class="navbar-toggler" type="button" 
             data-bs-toggle="collapse" 
             data-bs-target="#navbarNav" 
@@ -13,9 +18,52 @@
       <span class="navbar-toggler-icon"></span>
     </button>
 
-    <!-- ⚠️ NEU: Navigation Links -->
+    <!-- RIGHT: Navigation Links -->
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav ms-auto">
+        
+        <!-- If NOT logged in -->
+        <ng-container *ngIf="!authService.isLoggedIn()">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login">
+              <i class="fas fa-sign-in-alt me-1"></i>
+              Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/register">
+              <i class="fas fa-user-plus me-1"></i>
+              Register
+            </a>
+          </li>
+        </ng-container>
+
+        <!-- If logged in -->
+        <ng-container *ngIf="authService.isLoggedIn()">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" 
+               data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fas fa-user me-1"></i>
+              {{ authService.getCurrentUser()?.username || 'User' }}
+            </a>
+            <ul class="dropdown-menu">
+              <li>
+                <span class="dropdown-item-text">
+                  <small class="text-muted">{{ authService.getCurrentUser()?.email }}</small>
+                </span>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <button class="dropdown-item" (click)="logout()">
+                  <i class="fas fa-sign-out-alt me-2"></i>
+                  Logout
+                </button>
+              </li>
+            </ul>
+          </li>
+        </ng-container>
+
+        <!-- About Modal -->
         <li class="nav-item">
           <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">
             <i class="fas fa-info-circle me-1"></i>
@@ -27,11 +75,10 @@
   </div>
 </nav>
 
-<!--  About Modal  -->
+<!-- About Modal -->
 <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <!-- Modal Header -->
       <div class="modal-header">
         <h5 class="modal-title" id="aboutModalLabel">
           <i class="fas fa-info-circle text-primary me-2"></i>
@@ -40,7 +87,6 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       
-      <!-- Modal Body -->
       <div class="modal-body">
         <p class="mb-3">
           <strong>Keepsake</strong> is a simple app to keep track of your travels and memories.
@@ -56,7 +102,6 @@
         </p>
       </div>
       
-      <!-- Modal Footer -->
       <div class="modal-footer justify-content-center">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
           Got it!
