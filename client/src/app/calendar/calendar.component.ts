@@ -114,7 +114,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Update styling for all visible day cells
   private updateCalendarStyling() {
-    // ⚠️ WICHTIGSTE ÄNDERUNG: Nur im Browser ausführen
+    // Run in browser only
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
@@ -158,7 +158,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Add click listeners to calendar dates
   private addDateClickListeners() {
-    // ⚠️ WICHTIGSTE ÄNDERUNG: Nur im Browser ausführen
+    // Run in browser only
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
