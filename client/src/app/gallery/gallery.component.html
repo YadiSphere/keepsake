@@ -11,7 +11,12 @@
   </button>
 </div>
       
-  
+  <!-- Success messages -->
+  <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="fas fa-check-circle me-2"></i>
+    {{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = null"></button>
+  </div>
 
   <!-- Status messages -->
   <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -108,7 +113,7 @@
   </div>
 </div>
 
-<!--  Bootstrap Modal for Delete Confirmation -->
+<!-- Bootstrap Modal for Delete Confirmation -->
 <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
