@@ -41,7 +41,6 @@
   
   /* Fallback for unsupported browsers */
   color: #007bff;
-  
 }
 
 .clean-title {
@@ -70,34 +69,44 @@
   border-radius: 4px;
   padding: 12px 15px;
   font-size: 0.95rem;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   background-color: white;
 }
 
+/* === Ocean Theme Input Focus === */
 .clean-input:focus {
   outline: none;
-  border-color: #6c757d;
-  box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.1);
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15) !important;
 }
 
+/* === Ocean Theme Button === */
 .clean-btn {
-  background-color: #495057;
+  background-color: #0f766e !important;
   border: none;
   color: white;
   font-weight: 500;
   padding: 12px 20px;
   border-radius: 4px;
-  transition: background-color 0.2s ease;
+  transition: all 0.2s ease;
   font-size: 0.95rem;
 }
 
 .clean-btn:hover:not(:disabled) {
-  background-color: #343a40;
+  background-color: #0d6155 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+}
+
+.clean-btn:focus {
+  background-color: #0d6155 !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
 }
 
 .clean-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  background-color: #0f766e !important;
 }
 
 .clean-link-text {
@@ -105,14 +114,16 @@
   font-size: 0.9rem;
 }
 
+/* === Ocean Theme Links === */
 .clean-link {
-  color: #495057;
+  color: #0f766e !important;
   text-decoration: none;
   font-weight: 500;
+  transition: color 0.2s ease;
 }
 
 .clean-link:hover {
-  color: #343a40;
+  color: #0d6155 !important;
   text-decoration: underline;
 }
 
@@ -124,12 +135,56 @@
   font-size: 0.9rem;
 }
 
-.clean-success-alert {
-  background-color: #d4edda;
-  border: 1px solid #c3e6cb;
-  border-radius: 4px;
-  color: #155724;
-  font-size: 0.9rem;
+/* === Enhanced Ocean Theme Styles === */
+.auth-form button[type="submit"],
+.login-form button[type="submit"], 
+.register-form button[type="submit"],
+.btn-primary {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: white !important;
+  transition: all 0.2s ease;
+}
+
+.auth-form button[type="submit"]:hover,
+.login-form button[type="submit"]:hover, 
+.register-form button[type="submit"]:hover,
+.btn-primary:hover {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+}
+
+.auth-form button[type="submit"]:focus,
+.login-form button[type="submit"]:focus, 
+.register-form button[type="submit"]:focus {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
+}
+
+/* === Auth Links Ocean Theme === */
+.auth-link {
+  color: #0f766e !important;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.auth-link:hover {
+  color: #0d6155 !important;
+  text-decoration: underline;
+}
+
+/* === Enhanced Focus States === */
+.form-control:focus,
+.clean-input:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="text"]:focus {
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.15) !important;
 }
 
 /* Responsive */
@@ -142,11 +197,7 @@
     padding: 2rem !important;
   }
   
-  .clean-logo {
-    font-size: 1.75rem;
-  }
-  
-  .clean-title {
-    font-size: 1.25rem;
+  .image-filled-text-auth {
+    font-size: 2.5rem;
   }
 }
