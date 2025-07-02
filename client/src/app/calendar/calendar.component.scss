@@ -163,6 +163,50 @@
   margin-bottom: 0.5rem;    // Reduced for less space
 }
 
+/* === Ocean Theme Navigation Buttons === */
+::ng-deep .fc-button-primary {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: white !important;
+  font-weight: 500 !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+::ng-deep .fc-button-primary:hover {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3) !important;
+}
+
+::ng-deep .fc-button-primary:focus {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
+}
+
+::ng-deep .fc-button-primary:not(:disabled):active {
+  background-color: #0b5a4f !important;
+  border-color: #0b5a4f !important;
+  transform: translateY(0) !important;
+}
+
+::ng-deep .fc-today-button {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: white !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+}
+
+::ng-deep .fc-today-button:hover {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3) !important;
+}
+
 /* === Entry Form Styles (Legacy) === */
 .entry-form {
   margin-top: 20px;
