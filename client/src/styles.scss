@@ -1,2 +1,336 @@
+/* ========================================
+   GLOBAL AUTH STYLES - styles.css
+   ======================================== */
+
+/* === Auth Page Containers === */
+.clean-auth-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  padding: 20px;
+}
+
+.clean-auth-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e9ecef;
+  max-width: 400px;
+  width: 100%;
+}
+
+/* === Auth Branding === */
+.auth-brand-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.image-filled-text-auth {
+  font-size: 3rem; 
+  font-weight: bold;
+  margin: 0;
+  line-height: 1.2;
+  
+  /* Ocean Background - same as navbar */
+  background-image: url('https://images.unsplash.com/photo-1672636937284-ad50ff1658c8?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fG9jZWFuJTIwZ3JlZW58ZW58MHx8MHx8fDA%3D');
+  background-size: cover;
+  background-position: center;
+  
+  /* Text mask effect */
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  
+  /* Fallback for unsupported browsers */
+  color: #007bff;
+}
+
+/* === Auth Form Containers === */
+.auth-form, 
+.login-form, 
+.register-form {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 2rem;
+  border: 1px solid #dee2e6;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* === Clean Design Elements === */
+.clean-title {
+  color: #495057;
+  font-weight: 500;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.clean-subtitle {
+  color: #6c757d;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: normal;
+}
+
+/* === Form Controls === */
+.clean-label {
+  color: #495057;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.clean-input {
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 12px 15px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: white;
+  width: 100%;
+}
+
+/* === Ocean Theme Input Focus === */
+.clean-input:focus,
+.form-control:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="text"]:focus,
+input[type="file"]:focus {
+  outline: none;
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15) !important;
+}
+
+/* === Ocean Theme Buttons === */
+.clean-btn,
+.btn-primary,
+.btn-secondary,
+.auth-form button[type="submit"],
+.login-form button[type="submit"], 
+.register-form button[type="submit"] {
+  background-color: #0f766e !important;
+  border: none;
+  color: white !important;
+  font-weight: 500;
+  padding: 12px 20px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  font-size: 0.95rem;
+  border-color: #0f766e !important;
+}
+
+.clean-btn:hover:not(:disabled),
+.btn-primary:hover,
+.btn-secondary:hover,
+.auth-form button[type="submit"]:hover,
+.login-form button[type="submit"]:hover, 
+.register-form button[type="submit"]:hover {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+}
+
+.clean-btn:focus,
+.btn-primary:focus,
+.btn-secondary:focus,
+.auth-form button[type="submit"]:focus,
+.login-form button[type="submit"]:focus, 
+.register-form button[type="submit"]:focus {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
+}
+
+.clean-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #0f766e !important;
+}
+
+/* === Auth Links === */
+.clean-link-text {
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.clean-link,
+.auth-link {
+  color: #0f766e !important;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.clean-link:hover,
+.auth-link:hover {
+  color: #0d6155 !important;
+  text-decoration: underline;
+}
+
+/* === Alert Styles === */
+.clean-alert {
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  color: #721c24;
+  font-size: 0.9rem;
+}
+
+/* === Enhanced Form States === */
+.form-control,
+.clean-input,
+input[type="email"],
+input[type="password"],
+input[type="text"],
+input[type="file"] {
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 12px 15px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: white;
+}
+
+/* === Modal & Global Button Styles === */
+.modal .btn-primary,
+.modal .btn-secondary,
+.about-modal .btn-primary,
+.btn[data-action="dismiss"],
+.btn-success {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: white !important;
+  transition: all 0.2s ease;
+}
+
+.modal .btn-primary:hover,
+.modal .btn-secondary:hover,
+.about-modal .btn-primary:hover,
+.btn[data-action="dismiss"]:hover,
+.btn-success:hover {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+}
+
+/* === Close Button Styles === */
+.btn-close,
+.modal .btn-close,
+button[data-bs-dismiss="modal"],
+.close,
+.modal-header .btn-close {
+  transition: all 0.2s ease !important;
+}
+
+.btn-close:focus,
+.modal .btn-close:focus,
+button[data-bs-dismiss="modal"]:focus,
+.close:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
+  background-color: rgba(15, 118, 110, 0.1) !important;
+}
+
+.btn-close:hover,
+.modal .btn-close:hover,
+button[data-bs-dismiss="modal"]:hover,
+.close:hover {
+  background-color: rgba(15, 118, 110, 0.1) !important;
+  transform: scale(1.1);
+}
+
+.btn-close:active,
+.modal .btn-close:active,
+button[data-bs-dismiss="modal"]:active {
+  background-color: rgba(15, 118, 110, 0.2) !important;
+  transform: scale(0.95);
+}
+
+/* === Stronger Close Button Targeting === */
+.btn-close,
+.modal .btn-close,
+button[data-bs-dismiss="modal"],
+.close,
+.modal-header .btn-close,
+[aria-label="Close"],
+button[aria-label="Close"],
+.gallery-section .btn-close,
+.gallery-container .btn-close {
+  transition: all 0.2s ease !important;
+}
+
+.btn-close:focus,
+.modal .btn-close:focus,
+button[data-bs-dismiss="modal"]:focus,
+.close:focus,
+[aria-label="Close"]:focus,
+button[aria-label="Close"]:focus,
+.gallery-section .btn-close:focus,
+.gallery-container .btn-close:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
+  background-color: rgba(15, 118, 110, 0.1) !important;
+  border-color: transparent !important;
+}
+
+/* === Remove Bootstrap default focus === */
+.btn-close:focus:not(:focus-visible) {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
+}
+
+/* === Global override for any close button === */
+*[class*="close"]:focus,
+*[class*="btn-close"]:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25) !important;
+  background-color: rgba(15, 118, 110, 0.1) !important;
+}
+
+
+
+/* === Responsive Design === */
+@media (max-width: 480px) {
+  .clean-auth-container {
+    padding: 15px;
+  }
+  
+  .clean-auth-card .card-body {
+    padding: 2rem !important;
+  }
+  
+  .image-filled-text-auth {
+    font-size: 2.5rem;
+  }
+  
+  .auth-form, 
+  .login-form, 
+  .register-form {
+    padding: 1.5rem;
+    margin: 1rem;
+  }
+}
+
+@media (max-width: 320px) {
+  .image-filled-text-auth {
+    font-size: 2rem;
+  }
+  
+  .auth-form, 
+  .login-form, 
+  .register-form {
+    padding: 1rem;
+    margin: 0.5rem;
+  }
+}
+
+
 
 
