@@ -1,0 +1,79 @@
+
+.navbar-brand-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.navbar-ocean-brand {
+  text-decoration: none;
+  margin: 0;
+}
+
+.navbar-ocean-brand:hover {
+  text-decoration: none;
+}
+
+.image-filled-text-navbar {
+  font-size: 2rem; 
+  font-weight: bold;
+  margin: 0;
+  line-height: 1.2;
+  
+  
+  background-image: url('https://images.unsplash.com/photo-1565214975484-3cfa9e56f914?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTF8fG9jZWFufGVufDB8fDB8fHww');
+  background-size: cover;
+  background-position: center;
+  
+  /* Text mask effect */
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  
+  /* Fallback for unsupported browsers */
+  color: #007bff;
+  
+  /* Hover effect */
+  transition: transform 0.2s ease;
+}
+
+.navbar-ocean-brand:hover .image-filled-text-navbar {
+  transform: scale(1.05);
+}
+
+.navbar-subtitle {
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin-top: -3px;
+  font-weight: normal;
+  margin-left: 2px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .image-filled-text-navbar {
+    font-size: 1.5rem; /* Noch kleiner auf Mobile */
+  }
+  
+  .navbar-subtitle {
+    display: none; /* Hide subtitle on mobile */
+  }
+  
+  .navbar .py-3 {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .image-filled-text-navbar {
+    font-size: 1.25rem; /* Very compact on small screens */
+  }
+}
+
+/* Desctop hover effects */
+@media (min-width: 769px) {
+  .navbar-brand-section:hover .image-filled-text-navbar {
+    transform: scale(1.02);
+  }
+}

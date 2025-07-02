@@ -1,0 +1,60 @@
+<div class="clean-auth-container">
+  <div class="row w-100 justify-content-center">
+    <div class="col-md-4">
+      <div class="clean-auth-card">
+        <div class="card-body p-5">
+          
+          <div class="text-center mb-5">
+            <div class="image-filled-text-auth">•Keepsake•</div>
+            <h3 class="clean-title">Welcome Back</h3>
+            <p class="clean-subtitle">Your personal travel journal</p>
+          </div>
+
+          <div *ngIf="errorMessage" class="alert alert-danger clean-alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {{errorMessage}}
+          </div>
+
+          <form (ngSubmit)="onLogin()">
+            <div class="mb-4">
+              <label class="form-label clean-label">Email</label>
+              <input 
+                type="email" 
+                class="form-control clean-input" 
+                [(ngModel)]="email"
+                name="email"
+                placeholder="your@email.com"
+                required>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label clean-label">Password</label>
+              <input 
+                type="password" 
+                class="form-control clean-input" 
+                [(ngModel)]="password"
+                name="password"
+                placeholder="Your password"
+                required>
+            </div>
+
+            <button 
+              type="submit" 
+              class="btn clean-btn w-100"
+              [disabled]="isLoading">
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+              {{ isLoading ? 'Signing in...' : 'Sign In' }}
+            </button>
+          </form>
+
+          <div class="text-center mt-4">
+            <p class="mb-0 clean-link-text">Don't have an account? 
+              <a routerLink="/register" class="clean-link">Create one</a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,20 +1,20 @@
 import { Component } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { NgIf } from '@angular/common';
-import { HeaderComponent } from './header/header.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { FooterComponent } from './footer/footer.component';
 
-
 @Component({
   selector: 'app-root',
-  standalone:true,
-  imports: [RouterOutlet, HeaderComponent,
+  standalone: true,
+  imports: [
+    RouterOutlet,
     NavbarComponent,
-    FooterComponent,NgIf],
+    FooterComponent,
+    NgIf,    
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
-  
 })
 export class AppComponent {
   title = 'client';
@@ -30,4 +30,3 @@ export class AppComponent {
     return !hiddenRoutes.includes(this.router.url);
   }
 }
-

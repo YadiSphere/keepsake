@@ -48,7 +48,6 @@ app.use(cors()); // allows frontend access
 app.use(express.json({ limit: '10mb' })); //for Base64 images
 app.use(express.urlencoded({ extended: true }));
 
-// ✅ Temporärer Debug-Endpoint - füge das hinzu:
 app.get('/api/debug/db/:date', async (req, res) => {
   try {
     const { date } = req.params;
@@ -56,7 +55,7 @@ app.get('/api/debug/db/:date', async (req, res) => {
     // Finde alle Einträge für das Datum (angepasst an dein Schema)
     const entries = await Entry.find({ date: date }); // oder was auch immer dein Model heißt
     
-    console.log(`🔍 DEBUG DB for ${date}:`, entries.length, 'entries found');
+    console.log(`DEBUG DB for ${date}:`, entries.length, 'entries found');
     
     res.json({
       success: true,
@@ -71,12 +70,12 @@ app.get('/api/debug/db/:date', async (req, res) => {
       }))
     });
   } catch (error) {
-    console.error('🔍 DEBUG DB Error:', error);
+    console.error('DEBUG DB Error:', error);
     res.status(500).json({ error: error.message });
   }
 });
 
-// ✅ Bonus: Alle Daten anzeigen
+// show all data
 app.get('/api/debug/all', async (req, res) => {
   try {
     const allEntries = await Entry.find({});
@@ -87,7 +86,7 @@ app.get('/api/debug/all', async (req, res) => {
       grouped[entry.date].push(entry);
     });
     
-    console.log('🔍 DEBUG ALL ENTRIES:', Object.keys(grouped).length, 'dates');
+    console.log('DEBUG ALL ENTRIES:', Object.keys(grouped).length, 'dates');
     
     res.json({
       success: true,
