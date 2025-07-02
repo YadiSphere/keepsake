@@ -123,7 +123,6 @@ export class GalleryComponent implements OnInit {
     
     this.galleryItems.push(newItem);
     this.logDebug('Added new gallery item:', { id: newId, totalItems: this.galleryItems.length });
-    this.showSuccess('New entry added!');
     this.emitChanges();
   }
 

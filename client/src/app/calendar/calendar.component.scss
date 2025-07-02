@@ -20,6 +20,26 @@
   border: none !important;
 }
 
+/* === Enhanced Weekday Typography === */
+::ng-deep .fc-col-header-cell-cushion {
+  font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  text-decoration: none !important;
+  color: #495057 !important;  /* Elegant dark gray */
+}
+
+/* === Enhanced Day Number Typography === */
+::ng-deep .fc-daygrid-day-number {
+  font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 1rem !important;
+  text-decoration: none !important;
+  color: #495057 !important;  /* Elegant dark gray */
+}
+
 /* === Day Cell Styling === */
 ::ng-deep .fc-daygrid-day { 
   cursor: pointer;
@@ -45,9 +65,9 @@
   transform: scale(1.02);
 }
 
-/* === Gallery Entry Indicators === */
+/* === Gallery Entry Indicators - Ocean Theme === */
 ::ng-deep .fc-daygrid-day.has-gallery-entry {
-  background-color: #e3f2fd !important;
+  background-color: #e6fffa !important;  // Light ocean green
   position: relative;
   
   // Entry count badge in corner
@@ -56,7 +76,7 @@
     position: absolute;
     top: 5px;
     left: 5px;
-    background-color: #1976d2;
+    background-color: #0f766e !important;  // Ocean green instead of blue
     color: white;
     border-radius: 50%;
     width: 18px;
@@ -70,20 +90,20 @@
   }
 }
 
-// Today with gallery content - special styling
+// Today with gallery content - ocean styling
 ::ng-deep .fc-day-today.has-gallery-entry {
-  background-color: rgba(252, 252, 238, 0.6) !important; // Stronger yellow
-  border: 2px solid #ff9800  !important; // Orange border
+  background-color: rgba(252, 252, 238, 0.6) !important; // Light yellow
+  border: 2px solid #0f766e !important; // Ocean green border
   
   &::after {
-    background-color: #ff9800 !important; 
+    background-color: #0f766e !important;  // Ocean green badge
     animation: pulse 2s infinite; // Pulsing animation
   }
 }
 
-// Hover effects for gallery days
+// Hover effects for gallery days - ocean theme
 ::ng-deep .fc-daygrid-day.has-gallery-entry:hover {
-  background-color: #78cbcb !important;
+  background-color: #ccfdf7 !important;  // Lighter ocean green on hover
   transform: scale(1.02);
   transition: all 0.2s ease;
 }
@@ -240,6 +260,26 @@
   ::ng-deep .fc {
     height: calc(100vh - 150px);
     max-height: 500px;
+  }
+  
+  // Responsive typography
+  ::ng-deep .fc-col-header-cell-cushion {
+    font-size: 0.75rem !important;
+  }
+  
+  ::ng-deep .fc-daygrid-day-number {
+    font-size: 0.875rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  ::ng-deep .fc-col-header-cell-cushion {
+    font-size: 0.7rem !important;
+    letter-spacing: 0.25px !important;
+  }
+  
+  ::ng-deep .fc-daygrid-day-number {
+    font-size: 0.8rem !important;
   }
 }
 

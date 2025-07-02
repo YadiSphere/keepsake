@@ -122,3 +122,14 @@
 .gallery-card {
   animation: slideIn 0.3s ease-out;
 }
+
+/* === Ocean-Style Buttons === */
+.btn-primary {
+  background-color: #0f766e !important;  /* Meeresgrün */
+  border-color: #0f766e !important;
+}
+
+.btn-primary:hover {
+  background-color: #0d6155 !important;
+  border-color: #0d6155 !important;
+}
