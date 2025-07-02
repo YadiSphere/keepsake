@@ -68,13 +68,14 @@
 }
 
 /* Upload Button */
+/* === Ocean Theme Upload Button === */
 .upload-btn {
-  background-color: rgba(163, 230, 219, 0.9);
-  color: #f7fed9;
+  background-color: rgba(15, 118, 110, 0.9) !important; // Ocean green
+  color: white !important;
 }
 
 .upload-btn:hover {
-  background-color: rgb(116, 176, 245);
+  background-color: rgba(13, 97, 91, 0.9) !important; // Darker ocean green
   transform: scale(1.1);
 }
 

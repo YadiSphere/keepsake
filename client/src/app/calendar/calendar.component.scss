@@ -20,6 +20,19 @@
   border: none !important;
 }
 
+/* === Remove Calendar Grid Borders === */
+::ng-deep .fc-theme-standard .fc-scrollgrid {
+  border: none !important;
+}
+
+::ng-deep .fc-theme-standard .fc-daygrid-day:not(.fc-day-today) {
+  border: none !important;
+}
+
+::ng-deep .fc-scrollgrid-sync-table {
+  border: none !important;
+}
+
 /* === Enhanced Weekday Typography === */
 ::ng-deep .fc-col-header-cell-cushion {
   font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif !important;
@@ -54,14 +67,14 @@
   cursor: pointer;
 }
 
-/* === Today Styling === */
+/* === Today Styling - Ocean Theme === */
 ::ng-deep .fc-day-today {
-  background-color: rgba(133, 121, 87, 0.3) !important; // Yellow for today
-  border: 2px solid #ffc107 !important;
+  background-color: rgba(15, 118, 110, 0.1) !important; // Light ocean green
+  border: 2px solid #0f766e !important; // Ocean green border
 }
 
 ::ng-deep .fc-day-today:hover {
-  background-color: rgba(255, 193, 7, 0.7) !important;
+  background-color: rgba(15, 118, 110, 0.2) !important;
   transform: scale(1.02);
 }
 
