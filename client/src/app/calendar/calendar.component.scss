@@ -33,6 +33,27 @@
   border: none !important;
 }
 
+::ng-deep .fc-daygrid-day-frame {
+  border: none !important;
+}
+
+::ng-deep .fc-theme-standard td:not(.fc-day-today), 
+::ng-deep .fc-theme-standard th {
+  border: none !important;
+}
+
+::ng-deep .fc-scrollgrid table {
+  border: none !important;
+}
+
+::ng-deep .fc-daygrid-body {
+  border: none !important;
+}
+
+::ng-deep .fc-scroller {
+  border: none !important;
+}
+
 /* === Enhanced Weekday Typography === */
 ::ng-deep .fc-col-header-cell-cushion {
   font-family: 'Inter', 'Segoe UI', -apple-system, sans-serif !important;
