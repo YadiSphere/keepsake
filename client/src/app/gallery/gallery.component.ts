@@ -8,6 +8,12 @@ import { GalleryItem } from '../models/gallery.models';
 // Bootstrap Modal Interface
 declare var bootstrap: any;
 
+/**
+ * Gallery Component
+ * 
+ * Displays and manages gallery items for a specific calendar date.
+ * Handles image uploads, text editing, and CRUD operations.
+ */
 @Component({
   selector: 'app-gallery',
   standalone: true,
@@ -307,7 +313,7 @@ export class GalleryComponent implements OnInit {
             totalPhotos: item.photos.length
           });
           
-          this.showSuccess('Photo uploaded successfully!');
+          // No success message - visual feedback is enough (image appears)
           this.emitChanges();
         },
         error: (error) => {
@@ -351,7 +357,7 @@ export class GalleryComponent implements OnInit {
     if (item) {
       item.image = null;
       this.logDebug('Image removed:', { itemId });
-      this.showSuccess('Image removed!');
+      // No success message - visual feedback is enough (image disappears)
       this.emitChanges();
     }
   }
