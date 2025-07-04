@@ -2,7 +2,7 @@
   "name": "projekt-webtech25",
   "version": "1.0.0",
   "private": true,
-  "description": "Projekt Website für WebTech 2025",
+  "description": "Keepsake-web development project 2025",
   "workspaces": [
     "client",
     "server"
