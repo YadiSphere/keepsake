@@ -1,7 +1,9 @@
+<!-- Gallery Component Template -->
+<!-- Main container for gallery functionality -->
 <div class="gallery-container">
 
-  <!-- New Entry Button-->
-  <div class="d-flex justify-content-end mb-3">
+  <!-- New Entry Button (only show if entries exist) -->
+  <div class="d-flex justify-content-end mb-3" *ngIf="galleryItems.length > 0">
   <button 
     type="button" 
     class="btn btn-primary btn-sm"
@@ -49,8 +51,8 @@
             </div>
           </ng-template>
 
-          <!-- Action Buttons -->
-          <div class="image-actions">
+          <!-- Action Buttons (only for new entries without image) -->
+          <div class="image-actions" *ngIf="!item.image">
             <!-- Upload Button -->
             <button 
               type="button"
@@ -75,6 +77,16 @@
             class="d-none" 
             accept="image/*"
             (change)="onImageUpload($event, item.id)">
+        </div>
+
+        <!-- Delete Button for entries with image (between image and description) -->
+        <div class="p-3" *ngIf="item.image">
+          <button 
+            type="button"
+            class="btn btn-danger btn-sm"
+            (click)="showDeleteConfirmation(item.id)">
+            <i class="fas fa-times"></i>
+          </button>
         </div>
 
         <!-- Text Section -->

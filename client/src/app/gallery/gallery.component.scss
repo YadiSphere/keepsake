@@ -1,3 +1,10 @@
+/**
+ * Gallery Component Styles
+ * 
+ * Styling for gallery cards with hover effects and ocean theme.
+ * Provides responsive layout and smooth animations.
+ */
+
 /* Gallery Container  */
 .gallery-container {
   padding: 1rem;
@@ -55,9 +62,9 @@
 }
 
 .action-btn {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px; // Small rectangular buttons
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,6 +72,7 @@
   backdrop-filter: blur(10px);  // Glass effect
   border: 1px solid rgba(255,255,255,0.2);
   transition: all 0.3s ease;
+  font-size: 0.7rem; // Even smaller icon
 }
 
 /* Upload Button */

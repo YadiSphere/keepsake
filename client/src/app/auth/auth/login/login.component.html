@@ -1,21 +1,30 @@
+<!-- Login container with centered layout -->
 <div class="clean-auth-container">
   <div class="row w-100 justify-content-center">
     <div class="col-md-4">
+      <!-- Main login card -->
       <div class="clean-auth-card">
         <div class="card-body p-5">
           
+          <!-- Header section with logo and welcome text -->
           <div class="text-center mb-5">
+            <!-- App logo/name with special styling -->
             <div class="image-filled-text-auth">•Keepsake•</div>
+            <!-- Main title for login page -->
             <h3 class="clean-title">Welcome Back</h3>
+            <!-- Subtitle with app description -->
             <p class="clean-subtitle">Your personal travel journal</p>
           </div>
 
+          <!-- Error message - only shows when errorMessage exists -->
           <div *ngIf="errorMessage" class="alert alert-danger clean-alert">
             <i class="fas fa-exclamation-triangle me-2"></i>
             {{errorMessage}}
           </div>
 
+          <!-- Login form with submit handler -->
           <form (ngSubmit)="onLogin()">
+            <!-- Email input field -->
             <div class="mb-4">
               <label class="form-label clean-label">Email</label>
               <input 
@@ -27,6 +36,7 @@
                 required>
             </div>
 
+            <!-- Password input field -->
             <div class="mb-4">
               <label class="form-label clean-label">Password</label>
               <input 
@@ -38,17 +48,22 @@
                 required>
             </div>
 
+            <!-- Submit button with loading state -->
             <button 
               type="submit" 
               class="btn clean-btn w-100"
               [disabled]="isLoading">
+              <!-- Loading spinner - only shows during login process -->
               <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+              <!-- Dynamic button text based on loading state -->
               {{ isLoading ? 'Signing in...' : 'Sign In' }}
             </button>
           </form>
 
+          <!-- Link to registration page -->
           <div class="text-center mt-4">
             <p class="mb-0 clean-link-text">Don't have an account? 
+              <!-- Router link to register page -->
               <a routerLink="/register" class="clean-link">Create one</a>
             </p>
           </div>
