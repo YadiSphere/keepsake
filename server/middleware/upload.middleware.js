@@ -17,12 +17,12 @@ if (!fs.existsSync(uploadsDir)) {
 // Configure multer storage
 const storage = multer.diskStorage({
   // Where to save uploaded files
-  destination: (req, file, cb) => {
+  destination: (_req, _file, cb) => {
     cb(null, uploadsDir);
   },
   
   // How to name uploaded files
-  filename: (req, file, cb) => {
+  filename: (_req, file, cb) => {
     // Create unique filename: fieldname-timestamp-randomnumber.ext
     // Example: image-1672531200000-123456789.jpg
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -32,7 +32,7 @@ const storage = multer.diskStorage({
 });
 
 // File filter - only allow images
-const fileFilter = (req, file, cb) => {
+const fileFilter = (_req, file, cb) => {
   // Check if file is an image
   if (file.mimetype.startsWith('image/')) {
     cb(null, true); // Accept file

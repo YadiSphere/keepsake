@@ -11,7 +11,7 @@
     "seed": "npm --workspace=server run seed",
     "server:dev": "npm --workspace=server run dev",
     "client:dev": "npm --workspace=client start",
-    "dev": "npm run seed && concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

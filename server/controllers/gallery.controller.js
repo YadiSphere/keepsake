@@ -95,62 +95,68 @@ export class GalleryController {
     }
   }
 
-  // POST /api/gallery/date/:date - Create new entry for a date
-  static async createEntry(req, res) {
-    try {
-      const { date } = req.params;
-      const { text, image } = req.body;
+ /**
+ * POST /api/gallery/date/:date - Create new entry for a date
+ * Uses authenticated user from JWT token
+ */
+static async createEntry(req, res) {
+  try {
+    const { date } = req.params;
+    const { text, image } = req.body;
+    
+    // Get user ID from JWT token (added by authMiddleware)
+    const userId = req.user.userId;
 
-      // Create new entry (without user for now)
-      const newEntry = new EntryModel({
-        travelDate: new Date(date),
-        textContent: text || ''
+    // Create new entry with authenticated user
+    const newEntry = new EntryModel({
+      user: userId,                    // ← NEU: User ID aus JWT Token
+      travelDate: new Date(date),
+      textContent: text || ''
+    });
+
+    await newEntry.save();
+
+    // Build gallery item response
+    const galleryItem = {
+      id: newEntry._id.toString(),
+      text: newEntry.textContent,
+      date: newEntry.travelDate.toISOString().split('T')[0],
+      image: null, // Always start with null
+      photos: []
+    };
+
+    // If image is provided, create a photo record
+    if (image && image.trim() !== '') {
+      const photo = new PhotoModel({
+        entry: newEntry._id,
+        ImageUrl: image,
+        caption: ''
       });
-
-      await newEntry.save();
-
-      // Build gallery item response
-      const galleryItem = {
-        id: newEntry._id.toString(),
-        text: newEntry.textContent,
-        date: newEntry.travelDate.toISOString().split('T')[0],
-        image: null, // Always start with null
-        photos: []
-      };
-
-      // If image is provided, create a photo record
-      if (image && image.trim() !== '') {
-        const photo = new PhotoModel({
-          entry: newEntry._id,
-          ImageUrl: image,
-          caption: ''
-        });
-        await photo.save();
-        
-        // Update gallery item with photo
-        galleryItem.image = photo.ImageUrl;
-        galleryItem.photos = [{
-          id: photo._id.toString(),
-          imageUrl: photo.ImageUrl,
-          caption: photo.caption
-        }];
-      }
-
-      res.status(201).json({
-        success: true,
-        data: galleryItem,
-        message: 'Entry created successfully'
-      });
-    } catch (error) {
-      console.error('Error creating entry:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error creating entry',
-        error: error.message
-      });
+      await photo.save();
+      
+      // Update gallery item with photo
+      galleryItem.image = photo.ImageUrl;
+      galleryItem.photos = [{
+        id: photo._id.toString(),
+        imageUrl: photo.ImageUrl,
+        caption: photo.caption
+      }];
     }
-  }
 
+    res.status(201).json({
+      success: true,
+      data: galleryItem,
+      message: 'Entry created successfully'
+    });
+  } catch (error) {
+    console.error('Error creating entry:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error creating entry',
+      error: error.message
+    });
+  }
+}
   // PUT /api/gallery/entry/:id - Update existing entry
   static async updateEntry(req, res) {
     try {
