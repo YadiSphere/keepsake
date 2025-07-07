@@ -76,7 +76,7 @@ app.get('/api/debug/db/:date', async (req, res) => {
 });
 
 // show all data
-app.get('/api/debug/all', async (req, res) => {
+app.get('/api/debug/all', async (_req, res) => {
   try {
     const allEntries = await Entry.find({});
     const grouped = {};
@@ -120,7 +120,7 @@ app.use('/api/gallery', galleryRoutes);
 
 
 // Error middleware - simple Catch-All
-app.use((err, req, res, next) => {
+app.use((err, _req, res, _next) => {
 console.error('GLOBALER ERROR-HANDLER:',err);
 
 
