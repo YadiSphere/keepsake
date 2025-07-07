@@ -71,25 +71,126 @@ keepsake/
 
 ## 4. Installation & Usage
 
-### Prerequisites
-Node.js & MongoDB  
+## 4. Installation & Usage
 
-### Quick Start
+### Prerequisites
+- **Node.js** (version 18 or higher)
+- **MongoDB** (running locally or connection string to remote database)
+- **Git** for cloning the repository
+
+### Step-by-Step Setup
+
+#### 1. Get the Project
 ```bash
-1. git clone https://github.com/YadiSphere/keepsake.git
-2. cd keepsake
-3. npm install
-4. npm run dev
+# Option 1: Download and extract the project files
+# OR
+# Option 2: Fork this repository and clone your fork
+git clone https://github.com/YOUR-USERNAME/keepsake.git
+cd keepsake
 ```
 
-**That's it!** The `npm run dev` command automatically:
-- Uses the included .env configuration (ready to use)
-- Sets up the database with test data
-- Starts the backend server (port 3000)  
-- Starts the frontend development server (port 4200)
-- Opens your browser automatically
+#### 2. Environment Configuration
+```bash
+# Copy the environment template
+cp server/.env.example server/.env
+```
 
-App runs at: http://localhost:4200
+**Important:** Edit the `.env` file with your own values:
+```bash
+# Open the .env file
+nano server/.env
+```
+
+**Configure these variables with YOUR settings:**
+
+```env
+# Use your own MongoDB database
+DB_CONNECTION_STRING=mongodb://localhost:27017/your-database-name
+
+# Generate your own JWT secret (use a random string)
+JWT_SECRET=your-own-super-secret-key-here
+
+# Choose your preferred port
+PORT=3000
+```
+
+**How to generate a secure JWT secret:**
+```bash
+# Option 1: Generate random string
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+# Option 2: Use any random password generator
+# Example: mySecretKey123!@#
+```
+
+**MongoDB Setup Options:**
+- **Local MongoDB:** Use `mongodb://localhost:27017/your-app-name`
+- **MongoDB Atlas:** Get connection string from your Atlas dashboard
+- **Docker:** Use `mongodb://localhost:27017/keepsake` (if running MongoDB in Docker)
+
+#### 3. Install Dependencies
+```bash
+# Install all dependencies for both frontend and backend
+npm install
+```
+
+#### 4. Start the Application
+```bash
+# Start both backend and frontend servers
+npm run dev
+```
+
+This command will:
+- Start the MongoDB connection
+- Launch the backend server on `http://localhost:3000`
+- Launch the Angular frontend on `http://localhost:4200`
+- Automatically open your browser to the application
+
+#### 5. Access the Application
+- **Frontend:** http://localhost:4200
+- **Backend API:** http://localhost:3000
+- **API Documentation:** [Swagger UI](https://app.swaggerhub.com/apis/YADIGARCC/Keepsake/1.0.0)
+
+### Troubleshooting
+
+**MongoDB Connection Issues:**
+- Make sure MongoDB is running locally: `mongod`
+- Or update `DB_CONNECTION_STRING` in `.env` with your MongoDB connection string
+
+**Port Already in Use:**
+- Change `PORT=3000` in `.env` to a different port
+- Angular port can be changed in `angular.json`
+
+**Dependencies Issues:**
+```bash
+# Clear node_modules and reinstall
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### Development Workflow
+
+**Start Development:**
+```bash
+npm run dev
+```
+
+**Backend Only:**
+```bash
+cd server
+npm start
+```
+
+**Frontend Only:**
+```bash
+cd client  
+ng serve
+```
+
+**Build for Production:**
+```bash
+npm run build
+```
 
 ## 5. API Documentation
 
