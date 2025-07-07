@@ -151,13 +151,15 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 
 ### Calendar View
 *Main view showing travel dates*
-![image](https://github.com/user-attachments/assets/99964945-4f99-476a-9d5a-22c065b1c738)
+![image](https://github.com/user-attachments/assets/71a14604-c8f1-4a07-8e02-7925d6859341)
+
 
 
 
 ### Gallery Modal
 *Add entries and photos for selected date*
-![image](https://github.com/user-attachments/assets/d3364614-d936-43f8-bda6-6f88dd0e5570)
+![image](https://github.com/user-attachments/assets/5b030b7c-78a4-4d03-a6d9-435605cf92cc)
+
 
 
 ### Photo Upload
