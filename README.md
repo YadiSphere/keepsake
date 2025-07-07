@@ -71,8 +71,6 @@ keepsake/
 
 ## 4. Installation & Usage
 
-## 4. Installation & Usage
-
 ### Prerequisites
 - **Node.js** (version 18 or higher)
 - **MongoDB** (running locally or connection string to remote database)
@@ -85,20 +83,37 @@ keepsake/
 # Option 1: Download and extract the project files
 # OR
 # Option 2: Fork this repository and clone your fork
-git clone https://github.com/YadiSphere/keepsake.git
+git clone https://github.com/YOUR-USERNAME/keepsake.git
 cd keepsake
 ```
 
 #### 2. Environment Configuration
+
+**Option 1: Copy and modify the template (recommended)**
 ```bash
 # Copy the environment template
 cp server/.env.example server/.env
+
+# Open and customize with your values
+nano server/.env
 ```
 
-**Important:** Edit the `.env` file with your own values:
+**Option 2: Create a new .env file from scratch**
 ```bash
-# Open the .env file
-nano server/.env
+# Create a new .env file
+touch server/.env
+
+# Add your configuration
+cat > server/.env << 'EOF'
+# Database Configuration
+DB_CONNECTION_STRING=mongodb://localhost:27017/your-database-name
+
+# Authentication - Generate your own secret!
+JWT_SECRET=your-super-secret-key-change-this
+
+# Server Port
+PORT=3000
+EOF
 ```
 
 **Configure these variables with YOUR settings:**
@@ -145,6 +160,53 @@ This command will:
 - Launch the backend server on `http://localhost:3000`
 - Launch the Angular frontend on `http://localhost:4200`
 - Automatically open your browser to the application
+
+#### 5. Access the Application
+- **Frontend:** http://localhost:4200
+- **Backend API:** http://localhost:3000
+- **API Documentation:** [Swagger UI](https://app.swaggerhub.com/apis/YADIGARCC/Keepsake/1.0.0)
+
+### Troubleshooting
+
+**MongoDB Connection Issues:**
+- Make sure MongoDB is running locally: `mongod`
+- Or update `DB_CONNECTION_STRING` in `.env` with your MongoDB connection string
+
+**Port Already in Use:**
+- Change `PORT=3000` in `.env` to a different port
+- Angular port can be changed in `angular.json`
+
+**Dependencies Issues:**
+```bash
+# Clear node_modules and reinstall
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### Development Workflow
+
+**Start Development:**
+```bash
+npm run dev
+```
+
+**Backend Only:**
+```bash
+cd server
+npm start
+```
+
+**Frontend Only:**
+```bash
+cd client  
+ng serve
+```
+
+**Build for Production:**
+```bash
+npm run build
+```
+
 
 #### 5. Access the Application
 - **Frontend:** http://localhost:4200
