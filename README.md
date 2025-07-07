@@ -134,7 +134,8 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 
 ### ER Diagram
 ```
- ![Diagram MongoDB](https://github.com/user-attachments/assets/91e38814-a396-493b-b84f-9f47f744f06c)
+![Diagram MongoDB](https://github.com/user-attachments/assets/f8512866-0f6b-468a-bc8c-59d513daa1cf)
+
 ```
 
 ## 7. Screenshots
