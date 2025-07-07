@@ -1,12 +1,10 @@
-# Füge diese Zeilen zu deiner .gitignore hinzu:
 
-# Environment files (alle Varianten)
-.env
-.env.local
-.env.development
-.env.production
-client/.env*
-server/.env*
+# Environment files 
+server/.env
+server/.env.local
+server/.env.development
+server/.env.production
+server/.env.test
 
 # Angular build outputs
 /client/dist/
