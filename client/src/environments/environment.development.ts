@@ -1,7 +1,7 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://keepsake-v3z3.onrender.com/api',
-  uploadUrl: 'https://keepsake-v3z3.onrender.com/uploads',
+  apiUrl: 'https://coastal-elnora-yadisphere-3a0ac5b6.koyeb.app/api',
+  uploadUrl: 'https://coastal-elnora-yadisphere-3a0ac5b6.koyeb.app/uploads',
   debugMode: false,
   name: 'production'
 };
