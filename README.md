@@ -171,7 +171,7 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 
 | Tool | Purpose |
 |------|---------|
-| ChatGPT | Planning, code optimization, README creation |
+| ChatGPT | Planning, README creation |
 | Claude | Code optimization, understanding complex concepts, assistance with challenging problems |
 
 ---
