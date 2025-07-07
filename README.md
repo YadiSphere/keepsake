@@ -83,7 +83,7 @@ keepsake/
 # Option 1: Download and extract the project files
 # OR
 # Option 2: Fork this repository and clone your fork
-git clone https://github.com/YOUR-USERNAME/keepsake.git
+git clone https://github.com/YadiSphere/keepsake.git
 cd keepsake
 ```
 
