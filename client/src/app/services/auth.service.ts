@@ -1,5 +1,5 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';  
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { isPlatformBrowser } from '@angular/common';
@@ -54,5 +54,19 @@ export class AuthService {
     if (!this.isBrowser()) return null;
     const userStr = localStorage.getItem('user');
     return userStr ? JSON.parse(userStr) : null;
+  }
+
+
+  deleteAccount(): Observable<any> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${this.getToken()}`
+    });
+    
+    return this.http.delete(`${this.apiUrl}/account`, { headers })
+      .pipe(
+        tap(() => {
+          this.logout(); // Automatically log out after deletion
+        })
+      );
   }
 }

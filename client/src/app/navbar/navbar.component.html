@@ -30,12 +30,6 @@
               Login
             </a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/register">
-              <i class="fas fa-user-plus me-1"></i>
-              Register
-            </a>
-          </li>
         </ng-container>
 
         <!-- If logged in -->
@@ -53,6 +47,16 @@
                 </span>
               </li>
               <li><hr class="dropdown-divider"></li>
+              
+              <!-- Delete Account Option -->
+              <li>
+                <button class="dropdown-item text-danger" (click)="showDeleteAccountModal()">
+                  <i class="fas fa-trash me-2"></i>
+                  Delete Account
+                </button>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              
               <li>
                 <button class="dropdown-item" (click)="logout()">
                   <i class="fas fa-sign-out-alt me-2"></i>
@@ -105,6 +109,147 @@
       <div class="modal-footer justify-content-center">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
           Got it!
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="deleteAccountModalLabel">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          Delete Account
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="alert alert-danger">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          <strong>Warning:</strong> This action cannot be undone!
+        </div>
+        
+        <p>Deleting your account will permanently remove:</p>
+        <ul>
+          <li><i class="fas fa-book me-1"></i> All your travel journal entries</li>
+          <li><i class="fas fa-images me-1"></i> All uploaded photos</li>
+          <li><i class="fas fa-user me-1"></i> Your account information</li>
+        </ul>
+        
+        <div class="form-check mt-3">
+          <input 
+            class="form-check-input" 
+            type="checkbox" 
+            [(ngModel)]="confirmDelete"
+            id="confirmDeleteCheck">
+          <label class="form-check-label" for="confirmDeleteCheck">
+            I understand this action is permanent and cannot be undone
+          </label>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>
+          Cancel
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-danger" 
+          [disabled]="!confirmDelete"
+          (click)="showConfirmDeleteModal()">
+          <i class="fas fa-trash me-2"></i>
+          Delete My Account
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          Final Confirmation
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body text-center">
+        <i class="fas fa-exclamation-triangle text-danger mb-3" style="font-size: 3rem;"></i>
+        <h6 class="mb-3">Are you absolutely sure?</h6>
+        <p class="text-muted small mb-0">This action cannot be undone!</p>
+      </div>
+      
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-danger" (click)="deleteAccount()">
+          <i class="fas fa-trash me-2"></i>
+          Yes, Delete Forever
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title" id="successModalLabel">
+          <i class="fas fa-check-circle me-2"></i>
+          Success
+        </h5>
+      </div>
+      
+      <div class="modal-body text-center">
+        <i class="fas fa-check-circle text-success mb-3" style="font-size: 3rem;"></i>
+        <h6 class="mb-3">Account Deleted Successfully</h6>
+        <p class="text-muted small mb-0">You will be redirected to the login page.</p>
+      </div>
+      
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-success" (click)="closeSuccessModal()">
+          <i class="fas fa-check me-2"></i>
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Error Modal -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="errorModalLabel">
+          <i class="fas fa-exclamation-circle me-2"></i>
+          Error
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body text-center">
+        <i class="fas fa-exclamation-circle text-danger mb-3" style="font-size: 3rem;"></i>
+        <h6 class="mb-3">Error Deleting Account</h6>
+        <p class="text-muted small">{{ errorMessage }}</p>
+      </div>
+      
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          <i class="fas fa-times me-2"></i>
+          Close
         </button>
       </div>
     </div>

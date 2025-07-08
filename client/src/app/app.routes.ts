@@ -5,6 +5,7 @@ import { authGuard } from './auth/auth/auth.guard';
 import { CalendarComponent } from './calendar/calendar.component';
 import { GalleryComponent } from './gallery/gallery.component';
 
+
 export const routes: Routes = [ // export const routes
   // Public auth routes
   { path: 'login', component: LoginComponent },
@@ -22,6 +23,7 @@ export const routes: Routes = [ // export const routes
     component: GalleryComponent,
     canActivate: [authGuard]
   },
+
   
   { path: '**', redirectTo: '/myCalendar' }
 ];
