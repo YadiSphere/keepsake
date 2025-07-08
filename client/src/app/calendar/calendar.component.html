@@ -37,8 +37,9 @@
               </div>
             </div>
           </div>
-        </div>
 
+        </div>
+      
         <!-- Gallery Section - Side-by-Side (only for < 3 items) -->
         <div class="col-12 col-lg-6" 
              *ngIf="showGallery && getGalleryItemsForDate(selectedDate || '').length < 3">
@@ -57,11 +58,11 @@
               </button>
             </div>
             <div class="card-body p-0">
-              <app-gallery
-                [calendarDate]="selectedDate || undefined"
-                [existingItems]="getGalleryItemsForDate(selectedDate || '')"
-                (itemsChanged)="onGalleryItemsChanged($event)">
-              </app-gallery>
+           <app-gallery
+              [calendarDate]="selectedDate"
+              [existingItems]="currentGalleryItems"
+              (itemsChanged)="onGalleryItemsChanged($event)">
+            </app-gallery>
             </div>
           </div>
         </div>

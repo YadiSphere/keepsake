@@ -10,14 +10,62 @@
   padding: 0.25rem;           // Minimal padding
   height: calc(100vh - 180px); // Maximum height based on viewport
   max-height: 650px;          // Fallback maximum
+  
+  // === LAYOUT FIXES === 
+  overflow: hidden !important;  // Verhindert Überlauf
+  width: 100% !important;      // Volle Breite
+  box-sizing: border-box !important;
 }
 
+// === CRITICAL LAYOUT FIXES ===
 ::ng-deep .fc-scrollgrid {
   border: none !important;
+  width: 100% !important;
+  table-layout: fixed !important;  // Fixiert Tabellenlayout
+  overflow: hidden !important;
+}
+
+::ng-deep .fc-scrollgrid-sync-table {
+  border: none !important;
+  width: 100% !important;
+  table-layout: fixed !important;  // Fixiert Tabellenlayout
+}
+
+::ng-deep .fc-daygrid-body {
+  border: none !important;
+  overflow: hidden !important;
+  width: 100% !important;
+}
+
+::ng-deep .fc-scroller {
+  border: none !important;
+  overflow: hidden !important;  // Verhindert Scroll-Überlauf
+}
+
+// === Container-Fixes ===
+.card-body {
+  overflow: hidden !important;  // Verhindert Überlauf aus der Card
+  padding: 1rem !important;
+  box-sizing: border-box !important;
+}
+
+// === Tage-Fixes ===
+::ng-deep .fc-daygrid-day {
+  min-height: 80px !important;     // Mindesthöhe für Tage
+  max-height: 100px !important;    // Maximalhöhe für Tage
+  overflow: hidden !important;     // Verhindert Überlauf
+  box-sizing: border-box !important;
+}
+
+::ng-deep .fc-daygrid-day-frame {
+  border: none !important;
+  height: 100% !important;
+  overflow: hidden !important;
 }
 
 ::ng-deep .fc-col-header-cell {
   border: none !important;
+  overflow: hidden !important;
 }
 
 /* === Remove Calendar Grid Borders === */
@@ -140,6 +188,14 @@
   background-color: #ccfdf7 !important;  // Lighter ocean green on hover
   transform: scale(1.02);
   transition: all 0.2s ease;
+}
+/* === Universal Hover Effect for All Days === */
+::ng-deep .fc-daygrid-day:hover {
+  transform: scale(1.02) !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  background: linear-gradient(135deg, rgba(25, 152, 148, 0.1), rgba(133, 179, 219, 0.1)) !important;
+  border-radius: 4px !important;
 }
 
 /* === Animations === */

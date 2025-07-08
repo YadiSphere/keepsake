@@ -23,6 +23,9 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedDate: string | undefined = undefined;
   showGallery: boolean = false;
   
+  // Gallery items for current selected date
+  currentGalleryItems: GalleryItem[] = [];
+  
   // Service subscription for reactive data updates
   private dataSubscription?: Subscription;
   private readonly debugMode = this.isDebugMode();
@@ -77,7 +80,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
         center: 'prev,next today title',
         right: '',
       },
-      locale: 'en', // UPDATED: Changed from 'de' to 'en'
+      locale: 'en',
       height: 'auto',
       dayCellClassNames: 'clickable-date',
       dayCellDidMount: this.styleDayCell.bind(this),
@@ -213,12 +216,20 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Handle date click to open gallery
+   * Handle date click to open gallery or update existing gallery
    */
   handleDateClick(dateStr: string) {
     this.logDebug('Date clicked:', dateStr);
+    
+    // FORCE RESET: Hide gallery briefly and reload
+    this.showGallery = false;
     this.selectedDate = dateStr;
-    this.showGallery = true;
+    this.currentGalleryItems = this.getGalleryItemsForDate(dateStr);
+    
+    // Show Gallery again after a short pause (completely reinitialized)
+    setTimeout(() => {
+      this.showGallery = true;
+    }, 50);
   }
 
   /**
@@ -226,6 +237,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   onDateSelected(date: string) {
     this.selectedDate = date;
+    this.currentGalleryItems = this.getGalleryItemsForDate(date);
     this.showGallery = true;
   }
 
@@ -234,6 +246,9 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   onGalleryItemsChanged(items: GalleryItem[]): void {
     if (this.selectedDate) {
+      // Updates currentGalleryItems immediately
+      this.currentGalleryItems = items;
+      
       this.calendarDataService.updateGalleryData(this.selectedDate, items)
         .subscribe({
           next: (success) => {
@@ -268,6 +283,17 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   getGalleryItemsForDate(date: string): GalleryItem[] {
     const items = this.calendarDataService.getGalleryData(date);
+    
+    // SSR-safe filtering only in the browser
+    if (isPlatformBrowser(this.platformId)) {
+      const validItems = this.getValidItems(items);
+      return validItems.map(item => ({
+        ...item,
+        photos: item.photos || []
+      }));
+    }
+    
+    // Fallback for SSR: returns all Items
     return items.map(item => ({
       ...item,
       photos: item.photos || []
@@ -280,6 +306,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   closeGallery(): void {
     this.showGallery = false;
     this.selectedDate = undefined;
+    this.currentGalleryItems = [];
   }
 
   /**
