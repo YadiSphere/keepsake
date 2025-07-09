@@ -4,7 +4,7 @@ const entrySchema= new Schema({
     user:{
         type: Schema.Types.ObjectId,
         ref: 'User',
-        required: true, // optional for no-login mode
+        required: true, // Login-Mode
     },
 
     travelDate:{

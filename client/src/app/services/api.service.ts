@@ -11,7 +11,7 @@ import {
   UpdateEntryRequest,
   AddPhotoResponse
 } from '../models/gallery.models';
-import { AuthService } from './auth.service'; // ADDED
+import { AuthService } from './auth.service'; 
 
 @Injectable({
   providedIn: 'root'
@@ -21,12 +21,12 @@ export class ApiService {
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService // ADDED: Inject auth service
+    private authService: AuthService 
   ) {
     this.logDebug('API Service initialized', { apiUrl: this.apiUrl });
   }
 
-  // ADDED: Get headers with authentication token
+  // Get headers with authentication token
   private getAuthHeaders(): { headers: HttpHeaders } {
     const token = this.authService.getToken();
     
@@ -46,7 +46,7 @@ export class ApiService {
     
     return this.http.get<ApiResponse<string[]>>(
       `${this.apiUrl}/gallery/dates`,
-      this.getAuthHeaders() // UPDATED: Use auth headers
+      this.getAuthHeaders() // Use auth headers
     ).pipe(
       map(response => {
         this.logDebug('API: getAllDatesWithData success', { 
@@ -66,7 +66,7 @@ export class ApiService {
     
     return this.http.get<ApiResponse<GalleryByDateResponse>>(
       `${this.apiUrl}/gallery/date/${date}`,
-      this.getAuthHeaders() // UPDATED: Use auth headers
+      this.getAuthHeaders() 
     ).pipe(
       map(response => {
         const data = response.data || { date, items: [], count: 0 };
@@ -89,7 +89,7 @@ export class ApiService {
     return this.http.post<ApiResponse<GalleryItem>>(
       `${this.apiUrl}/gallery/date/${date}`, 
       request, 
-      this.getAuthHeaders() // UPDATED: Use auth headers
+      this.getAuthHeaders() 
     ).pipe(
       map(response => {
         this.logDebug('API: createEntry success', { 
@@ -111,7 +111,7 @@ export class ApiService {
     return this.http.put<ApiResponse<GalleryItem>>(
       `${this.apiUrl}/gallery/entry/${id}`, 
       request, 
-      this.getAuthHeaders() // UPDATED: Use auth headers
+      this.getAuthHeaders()
     ).pipe(
       map(response => {
         this.logDebug('API: updateEntry success', { id });
@@ -129,7 +129,7 @@ export class ApiService {
     
     return this.http.delete<ApiResponse<void>>(
       `${this.apiUrl}/gallery/entry/${id}`,
-      this.getAuthHeaders() // UPDATED: Use auth headers
+      this.getAuthHeaders() 
     ).pipe(
       map(() => {
         this.logDebug('API: deleteEntry success', { id });

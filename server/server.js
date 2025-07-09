@@ -84,7 +84,7 @@ if (process.env.NODE_ENV === 'development') {
       const grouped = {};
       
       allEntries.forEach(entry => {
-        const date = entry.travelDate; // ✅ Korrigiert
+        const date = entry.travelDate; 
         if (!grouped[date]) grouped[date] = [];
         grouped[date].push(entry);
       });
@@ -100,7 +100,7 @@ if (process.env.NODE_ENV === 'development') {
           count: grouped[date].length,
           entries: grouped[date].map(entry => ({
             id: entry._id || entry.id,
-            text: entry.textContent?.substring(0, 30) + '...' || 'No text', // ✅ Korrigiert
+            text: entry.textContent?.substring(0, 30) + '...' || 'No text', 
             user: entry.user?.username || 'Unknown user',
             createdAt: entry.createdAt
           }))
