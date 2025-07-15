@@ -15,7 +15,7 @@ export interface GalleryItem {
 export interface GalleryPhoto {
   id: string;              // photo._id.toString()
   imageUrl: string;        // photo.ImageUrl (e.g., "/uploads/filename.jpg")
-  caption: string;         // photo.caption
+        
 }
 
 /**
@@ -59,6 +59,5 @@ export interface UpdateEntryRequest {
  */
 export interface AddPhotoResponse {
   id: string;             // photo._id.toString()
-  imageUrl: string;       // photo.ImageUrl
-  caption: string;        // photo.caption
+  imageUrl: string;       // photo.ImageUrlg
 }

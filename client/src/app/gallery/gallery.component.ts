@@ -297,8 +297,7 @@ export class GalleryComponent implements OnInit {
           
           const newPhoto = {
             id: photoResponse.id,
-            imageUrl: photoResponse.imageUrl,
-            caption: photoResponse.caption || ''
+            imageUrl: photoResponse.imageUrl
           };
           
           item.photos.push(newPhoto);

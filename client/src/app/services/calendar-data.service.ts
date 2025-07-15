@@ -223,13 +223,12 @@ export class CalendarDataService {
    * @param date Date of the gallery item
    * @param itemId Gallery item ID
    * @param file Image file to upload
-   * @param caption Optional caption for the photo
    * @returns Observable<boolean> Success status
    */
-  uploadPhoto(date: string, itemId: string, file: File, caption?: string): Observable<boolean> {
+  uploadPhoto(date: string, itemId: string, file: File): Observable<boolean> {
     this.logDebug('Uploading photo', { date, itemId, fileName: file.name });
     
-    return this.apiService.addPhoto(itemId, file, caption).pipe(
+    return this.apiService.addPhoto(itemId, file).pipe(
       map(photoResponse => {
         // Update local state
         const items = this.galleryDataMap.get(date) || [];
@@ -240,8 +239,7 @@ export class CalendarDataService {
           
           const newPhoto: GalleryPhoto = {
             id: photoResponse.id,
-            imageUrl: photoResponse.imageUrl,
-            caption: photoResponse.caption
+            imageUrl: photoResponse.imageUrl
           };
           
           item.photos.push(newPhoto);
