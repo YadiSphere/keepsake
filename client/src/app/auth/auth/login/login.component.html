@@ -1,14 +1,17 @@
+<!-- Login Component Template -->
+
 <!-- Login container with centered layout -->
 <div class="clean-auth-container">
   <div class="row w-100 justify-content-center">
     <div class="col-md-4">
+      
       <!-- Main login card -->
       <div class="clean-auth-card">
         <div class="card-body p-5">
           
           <!-- Header section with logo and welcome text -->
           <div class="text-center mb-5">
-            <!-- App logo/name with special styling -->
+            <!-- App name with special styling -->
             <div class="image-filled-text-auth">•Keepsake•</div>
             <!-- Main title for login page -->
             <h3 class="clean-title">Welcome Back</h3>
@@ -18,20 +21,24 @@
 
           <!-- Error message - only shows when errorMessage exists -->
           <div *ngIf="errorMessage" class="alert alert-danger clean-alert">
+            <!-- Error icon -->
             <i class="fas fa-exclamation-triangle me-2"></i>
+            <!-- Error text from component -->
             {{errorMessage}}
           </div>
 
           <!-- Login form with submit handler -->
           <form (ngSubmit)="onLogin()">
+            
             <!-- Email input field -->
             <div class="mb-4">
               <label class="form-label clean-label">Email</label>
+              <!-- Two-way binding to component email variable, HTML5 validation -->
               <input 
                 type="email" 
                 class="form-control clean-input" 
-                [(ngModel)]="email"
-                name="email"
+                [(ngModel)]="email"         
+                name="email"                
                 placeholder="your@email.com"
                 required>
             </div>
@@ -39,16 +46,18 @@
             <!-- Password input field -->
             <div class="mb-4">
               <label class="form-label clean-label">Password</label>
+              <!-- Two-way binding to component password variable, HTML5 validation -->
               <input 
                 type="password" 
                 class="form-control clean-input" 
-                [(ngModel)]="password"
-                name="password"
+                [(ngModel)]="password"      
+                name="password"           
                 placeholder="Your password"
                 required>
             </div>
 
             <!-- Submit button with loading state -->
+            <!-- Button disabled when loading -->
             <button 
               type="submit" 
               class="btn clean-btn w-100"

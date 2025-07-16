@@ -1,28 +1,44 @@
+<!-- Register Component Template -->
+
+<!-- Main container with centered layout -->
 <div class="clean-auth-container">
   <div class="row w-100 justify-content-center">
     <div class="col-md-4">
+      
+      <!-- Registration card with styling -->
       <div class="clean-auth-card">
         <div class="card-body p-5">
           
+          <!-- Header section with logo and title -->
           <div class="text-center mb-5">
-            <div class="image-filled-text-auth">•Keepsake•</div>
-            <h3 class="clean-title">Start Your Journey</h3>
-            <p class="clean-subtitle">Create your travel journal</p>
+            <div class="image-filled-text-auth">•Keepsake•</div>  <!-- App logo/name -->
+            <h3 class="clean-title">Start Your Journey</h3>        <!-- Main title -->
+            <p class="clean-subtitle">Create your travel journal</p> <!-- Subtitle -->
           </div>
 
+          <!-- Success message - only shows when registration successful -->
           <div *ngIf="successMessage" class="alert alert-success clean-success-alert">
+            <!-- Success icon -->
             <i class="fas fa-check-circle me-2"></i>
+            <!-- Success text from component -->
             {{successMessage}}
           </div>
 
+          <!-- Error message - only shows when there's an error -->
           <div *ngIf="errorMessage" class="alert alert-danger clean-alert">
+            <!-- Error icon -->
             <i class="fas fa-exclamation-triangle me-2"></i>
+            <!-- Error text from component -->
             {{errorMessage}}
           </div>
 
+          <!-- Registration form - calls onRegister() when submitted -->
           <form (ngSubmit)="onRegister()">
+            
+            <!-- Username input field -->
             <div class="mb-3">
               <label class="form-label clean-label">Username</label>
+              <!-- Two-way binding to component username variable -->
               <input 
                 type="text" 
                 class="form-control clean-input" 
@@ -32,8 +48,10 @@
                 required>
             </div>
 
+            <!-- Email input field -->
             <div class="mb-3">
               <label class="form-label clean-label">Email</label>
+              <!-- Two-way binding to component email variable -->
               <input 
                 type="email" 
                 class="form-control clean-input" 
@@ -43,8 +61,10 @@
                 required>
             </div>
 
+            <!-- Password input field -->
             <div class="mb-4">
               <label class="form-label clean-label">Password</label>
+              <!-- Two-way binding to component password variable -->
               <input 
                 type="password" 
                 class="form-control clean-input" 
@@ -54,17 +74,23 @@
                 required>
             </div>
 
+            <!-- Submit button with loading state -->
+            <!-- Button disabled when loading -->
             <button 
               type="submit" 
               class="btn clean-btn w-100"
               [disabled]="isLoading">
+              <!-- Loading spinner - only shows when isLoading is true -->
               <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+              <!-- Button text changes based on loading state -->
               {{ isLoading ? 'Creating account...' : 'Create Account' }}
             </button>
           </form>
 
+          <!-- Link to login page for existing users -->
           <div class="text-center mt-4">
             <p class="mb-0 clean-link-text">Already have an account? 
+              <!-- Angular router link -->
               <a routerLink="/login" class="clean-link">Sign in</a>
             </p>
           </div>
