@@ -1,101 +1,143 @@
-<!--  Single Calendar Component -->
+<!-- Calendar Component Template -->
+
+<!-- Main wrapper for calendar page -->
 <div class="calendar-wrapper">
   <div class="container">
     <div class="calendar-content">
-      <!-- Page Title -->
+      
+      <!-- Page title -->
       <h2 class="text-body-color mb-4 text-center">Your personal travel journal</h2>
       
+      <!-- Main content row -->
       <div class="row g-4">
-        <!-- Calendar Section - Dynamic Width -->
-        <div [class]="showGallery && getGalleryItemsForDate(selectedDate || '').length < 3 ? 'col-12 col-lg-6' : 'col-12'">
+        
+        <!-- Calendar Section - Changes width based on gallery state -->
+        <!-- Dynamic class binding: half width when gallery is small, full width otherwise -->
+        <div [class]="showGallery && getGalleryItemsForDate(selectedDate || '').length < 3 ? 'col-12 col-lg-6' : 'col-12'"> 
+          
           <div class="card shadow-sm">
             <div class="card-body">
-              <!-- Single Calendar Component -->
+              
+              <!-- FullCalendar component - only shows when options are ready -->
               <full-calendar 
                 #calendar 
                 *ngIf="calendarOptions" 
                 [options]="calendarOptions">
               </full-calendar>
+              
             </div>
           </div>
 
-          <!-- Gallery Status Info (when gallery is closed) -->
+          <!-- Gallery info card - shows when gallery is closed but date has content -->
           <div *ngIf="selectedDate && hasGalleryItems(selectedDate) && !showGallery" 
                class="card mt-3 shadow-sm">
             <div class="card-body">
+              
               <div class="d-flex justify-content-between align-items-center">
+                
+                <!-- Status text with item count -->
                 <span>
                   <i class="fas fa-images text-warning me-2"></i>
                   This date has {{ getGalleryItemsForDate(selectedDate).length }} gallery items
                 </span>
+                
+                <!-- Button to reopen gallery -->
                 <button 
                   type="button" 
                   class="btn btn-outline-info btn-sm" 
                   (click)="onDateSelected(selectedDate)">
                   Open Gallery
                 </button>
+                
               </div>
             </div>
           </div>
 
         </div>
       
-        <!-- Gallery Section - Side-by-Side (only for < 3 items) -->
+        <!-- Gallery Section - Side layout for small galleries (< 3 items) -->
         <div class="col-12 col-lg-6" 
              *ngIf="showGallery && getGalleryItemsForDate(selectedDate || '').length < 3">
+          
           <div class="card h-100 shadow-sm">
+            
+            <!-- Gallery header with title and close button -->
             <div class="card-header d-flex justify-content-between align-items-center">
+              
+              <!-- Gallery title with date and item count -->
               <h5 class="mb-0">
                 <i class="fas fa-images me-2"></i>
                 Gallery for {{ selectedDate }}
                 <small class="text-muted ms-2">({{ getGalleryItemsForDate(selectedDate || '').length }} items)</small>
               </h5>
+              
+              <!-- Close button -->
               <button 
                 type="button" 
                 class="btn-close" 
                 (click)="closeGallery()"
                 aria-label="Close">
               </button>
+              
             </div>
+            
             <div class="card-body p-0">
-           <app-gallery
-              [calendarDate]="selectedDate"
-              [existingItems]="currentGalleryItems"
-              (itemsChanged)="onGalleryItemsChanged($event)">
-            </app-gallery>
+              
+              <!-- Gallery component with data binding -->
+              <!-- [calendarDate]: passes selected date to gallery -->
+              <!-- [existingItems]: passes current items to gallery -->
+              <!-- (itemsChanged): listens for changes from gallery -->
+              <app-gallery
+                [calendarDate]="selectedDate"
+                [existingItems]="currentGalleryItems"
+                (itemsChanged)="onGalleryItemsChanged($event)">
+              </app-gallery>
+              
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Gallery Section - Under Calendar (for 3+ items) -->
+      <!-- Gallery Section - Bottom layout for large galleries (3+ items) -->
       <div class="row mt-3" 
            *ngIf="showGallery && getGalleryItemsForDate(selectedDate || '').length >= 3">
+        
+        <!-- Full width for large gallery -->
         <div class="col-12">
           <div class="card shadow-sm">
+            
+            <!-- Same header as side gallery -->
             <div class="card-header d-flex justify-content-between align-items-center">
+              
               <h5 class="mb-0">
                 <i class="fas fa-images me-2"></i>
                 Gallery for {{ selectedDate }}
                 <small class="text-muted ms-2">({{ getGalleryItemsForDate(selectedDate || '').length }} items)</small>
               </h5>
+              
               <button 
                 type="button" 
                 class="btn-close" 
                 (click)="closeGallery()"
                 aria-label="Close">
               </button>
+              
             </div>
+            
             <div class="card-body p-0">
+              
+              <!-- Gallery component for large layout -->
               <app-gallery
                 [calendarDate]="selectedDate || undefined"
                 [existingItems]="getGalleryItemsForDate(selectedDate || '')"
                 (itemsChanged)="onGalleryItemsChanged($event)">
               </app-gallery>
+              
             </div>
           </div>
         </div>
       </div>
+      
     </div>
   </div>
 </div>
