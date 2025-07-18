@@ -10,7 +10,7 @@ A simple web app to document your travels. Click on calendar dates to add notes 
 5. [API Documentation](#5-api-documentation)
 6. [Database Structure](#6-database-structure)
 7. [Screenshots](#7-screenshots)
-8. [AI Usage](#8-ai-usage)
+8. [Development Tools](#8-development-tools)
 
 ## 1. Features
 
