@@ -11,7 +11,7 @@
  * Needs: CalendarDataService, GalleryComponent, FullCalendar
  */
 
-
+// Angular core imports
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +21,7 @@ import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 
-// Custom components and models
+// Our custom components and models
 import { GalleryComponent } from '../gallery/gallery.component';
 import { GalleryItem } from '../models/gallery.models';
 import { CalendarDataService } from '../services/calendar-data.service';
@@ -29,12 +29,11 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-calendar',                // HTML tag: <app-calendar>
-  standalone: true,                        // Standalone component for Angular
+  standalone: true,                        // Standalone component (Angular 14+)
   imports: [CommonModule, FullCalendarModule, FormsModule, GalleryComponent],
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss']
 })
-
 // Component class with Angular lifecycle interfaces
 // OnInit = runs when component starts, AfterViewInit = runs after HTML loaded, OnDestroy = cleanup
 export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -205,6 +204,15 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedDate = dateStr;                                    // Store which date was selected
     this.currentGalleryItems = this.getGalleryItemsForDate(dateStr); // Load content for this date
     this.showGallery = true;                                        // Show gallery component
+  }
+
+  /**
+   * Alternative method for date selection - used by template buttons
+   */
+  onDateSelected(date: string) {
+    this.selectedDate = date;                    // Set selected date
+    this.currentGalleryItems = this.getGalleryItemsForDate(date);  // Load items
+    this.showGallery = true;                     // Show gallery
   }
 
   /**

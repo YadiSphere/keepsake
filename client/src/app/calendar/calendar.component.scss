@@ -1,7 +1,7 @@
 /* === FullCalendar Global Styles === 
-* - ::ng-deep -> allows global styles to be applied to nested library components such as FullCalendar in Angular components
-* - .fc -> main wrapper element of FullCalendar
-* - !important: safely overwrites the default style of FullCalendar
+* ::ng-deep -> allows global styles to be applied to nested library components such as FullCalendar in Angular components
+* .fc -> main wrapper element of FullCalendar
+* !important: safely overwrites the default style of FullCalendar
 */
 
 ::ng-deep .fc {
