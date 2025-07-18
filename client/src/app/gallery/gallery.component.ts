@@ -415,23 +415,24 @@ export class GalleryComponent implements OnInit {
    * Convert image URLs to full URLs for proper display
    */
   getImageUrl(imageUrl: string): string {
-    if (!imageUrl) return '';
+  if (!imageUrl) return '';
 
-    // Base64 images are already complete URLs
-    if (imageUrl.startsWith('data:')) {
-      return imageUrl;
-    }
-
-    // Full HTTP URLs don't need modification
-    if (imageUrl.startsWith('http')) {
-      return imageUrl;
-    }
-
-    // Convert relative paths to full URLs with localhost base
-    if (imageUrl.startsWith('/')) {
-      return `http://localhost:3000${imageUrl}`;
-    }
-
-    return `http://localhost:3000/${imageUrl}`;
+  // Base64 images are already complete
+  if (imageUrl.startsWith('data:')) {
+    return imageUrl;
   }
+
+  // Full HTTP(S) URLs don't need changes
+  if (imageUrl.startsWith('http')) {
+    return imageUrl;
+  }
+
+  // Add localhost base to relative URLs
+  if (imageUrl.startsWith('/')) {
+    return `http://localhost:3000${imageUrl}`;
+  }
+
+  // Fallback: treat as relative path
+  return `http://localhost:3000/${imageUrl}`;
+}
 }

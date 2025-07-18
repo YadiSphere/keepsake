@@ -14,8 +14,12 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, PLATFORM_ID, OnInit, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
+// FullCalendar library for calendar display
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
+
+// Custom components and models
 import { GalleryComponent } from '../gallery/gallery.component';
 import { GalleryItem } from '../models/gallery.models';
 import { CalendarDataService } from '../services/calendar-data.service';
@@ -28,31 +32,35 @@ import { Subscription } from 'rxjs';
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss']
 })
+
+// Component class with Angular lifecycle interfaces
+// OnInit = runs when component starts, AfterViewInit = runs after HTML loaded, OnDestroy = cleanup
 export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Get reference to calendar element for DOM manipulation
   @ViewChild('calendar') calendarComponent!: ElementRef;
   
-  // FullCalendar configuration object with all settings
+  // Calendar settings object for FullCalendar
   calendarOptions: CalendarOptions | undefined;
   
   // Currently selected date string (when user clicks on calendar)
   selectedDate: string | undefined = undefined;
   
-  // Boolean to show/hide gallery panel
+  // Controls if gallery is visible or hidden
   showGallery: boolean = false;
   
   // Array of gallery items for the currently selected date
   currentGalleryItems: GalleryItem[] = [];
   
-  // RxJS subscription to listen for data changes from service
+  // Subscription to listen for data changes from service
   private dataSubscription?: Subscription;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private calendarDataService: CalendarDataService
   ) {}
-
+ 
+  // Runs when component starts
   async ngOnInit() {
     // Start listening for data changes from service
     this.subscribeToDataChanges();
@@ -63,9 +71,9 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
       await this.initializeCalendar();
     }
   }
-
+   // Runs after HTML is loaded - needed for DOM manipulation
   ngAfterViewInit() {
-    // Wait for view to be fully rendered before adding DOM listeners
+  // Wait 1000ms for FullCalendar to fully render before adding our custom functionality
     if (isPlatformBrowser(this.platformId)) {
       // Use setTimeout to ensure DOM is ready
       setTimeout(() => {
@@ -82,7 +90,7 @@ export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Listen for data changes and update calendar display
-   * Uses RxJS subscription to react to changes in real-time
+   * Uses subscription to react to changes in real-time
    */
   private subscribeToDataChanges() {
     this.dataSubscription = this.calendarDataService.data$.subscribe(_dataMap => {
