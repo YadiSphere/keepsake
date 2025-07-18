@@ -1,6 +1,6 @@
 # Keepsake - Travel Journal App ✈️
 
-A simple web app to document your travels. Click on calendar dates to add notes and photos from your trips.
+A web app to document your travels. Click on calendar dates to add notes and photos from your trips.
 
 ## Table of Contents
 1. [Features](#1-features)
@@ -61,7 +61,6 @@ keepsake/
 │  │  ├─ gallery.routes.js     # CRUD for entries
 │  │  └─ user.routes.js
 │  ├─ services/
-│  ├─ uploads/                 # where photos are stored
 │  ├─ .env                     # environment variables
 │  └─ server.js
 │
