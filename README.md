@@ -195,12 +195,20 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 ![image](https://github.com/user-attachments/assets/40c5773e-4bd5-4472-85b4-9ec135beb9b4)
 
 
-## 8. AI Usage
+## 8. Development Tools
 
 | Tool | Purpose |
 |------|---------|
-| ChatGPT | Planning, README creation |
-| Claude | Code optimization, understanding complex concepts, assistance with challenging problems |
+| ChatGPT | Project planning, README Layout |
+| Claude | Learning Angular concepts, code guidance, troubleshooting |
+
+### Technical Implementation
+
+Advanced patterns in the code result from:
+- Following modern Angular best practices
+- Implementing complex features (file upload, data management)
+- Learning professional development standards while building
+- Using comprehensive error handling and debugging
 
 ---
 

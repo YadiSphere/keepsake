@@ -11,261 +11,325 @@
  * Needs: CalendarDataService, GalleryComponent, FullCalendar
  */
 
-// Angular core imports
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, PLATFORM_ID, OnInit, AfterViewInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
-// FullCalendar library for calendar display
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
-import dayGridPlugin from '@fullcalendar/daygrid';
-
-// Our custom components and models
 import { GalleryComponent } from '../gallery/gallery.component';
 import { GalleryItem } from '../models/gallery.models';
 import { CalendarDataService } from '../services/calendar-data.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-calendar',                // HTML tag: <app-calendar>
-  standalone: true,                        // Standalone component (Angular 14+)
+  selector: 'app-calendar',
+  standalone: true,
   imports: [CommonModule, FullCalendarModule, FormsModule, GalleryComponent],
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss']
 })
-// Component class with Angular lifecycle interfaces
-// OnInit = runs when component starts, AfterViewInit = runs after HTML loaded, OnDestroy = cleanup
 export class CalendarComponent implements OnInit, AfterViewInit, OnDestroy {
   
-  // Calendar settings object for FullCalendar
-  calendarOptions: CalendarOptions = {};
+  // Get reference to calendar element for DOM manipulation
+  @ViewChild('calendar') calendarComponent!: ElementRef;
   
-  // Currently selected date (YYYY-MM-DD format)
-  selectedDate: string = '';
+  // FullCalendar configuration object with all settings
+  calendarOptions: CalendarOptions | undefined;
   
-  // Controls if gallery is visible or hidden
+  // Currently selected date string (when user clicks on calendar)
+  selectedDate: string | undefined = undefined;
+  
+  // Boolean to show/hide gallery panel
   showGallery: boolean = false;
   
-  // Photos and text for the selected date
+  // Array of gallery items for the currently selected date
   currentGalleryItems: GalleryItem[] = [];
   
-  // Subscription to listen for data changes - needs to be unsubscribed to prevent memory leaks
+  // RxJS subscription to listen for data changes from service
   private dataSubscription?: Subscription;
 
-  // Constructor - inject the data service
-  constructor(private calendarDataService: CalendarDataService) {}
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private calendarDataService: CalendarDataService
+  ) {}
 
-  // Runs when component starts
-  ngOnInit() {
-    this.setupCalendar();
+  async ngOnInit() {
+    // Start listening for data changes from service
     this.subscribeToDataChanges();
-  }
-
-  // Runs after HTML is loaded - needed for DOM manipulation
-  ngAfterViewInit() {
-    // Wait 1000ms for FullCalendar to fully render before adding our custom functionality
-    // Without this delay, the calendar DOM elements might not exist yet
-    setTimeout(() => {
-      this.addDateClickListeners();
-      this.updateCalendarDisplay();
-    }, 1000);
-  }
-
-  // Cleanup when component is destroyed - prevents memory leaks
-  ngOnDestroy() {
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
+    
+    // Only initialize calendar in browser (not during server-side rendering)
+    // This prevents errors when Angular tries to access window/document on server
+    if (isPlatformBrowser(this.platformId)) {
+      await this.initializeCalendar();
     }
   }
 
+  ngAfterViewInit() {
+    // Wait for view to be fully rendered before adding DOM listeners
+    if (isPlatformBrowser(this.platformId)) {
+      // Use setTimeout to ensure DOM is ready
+      setTimeout(() => {
+        this.addDateClickListeners();
+        this.updateCalendarStyling();
+      }, 500);
+    }
+  }
+
+  ngOnDestroy() {
+    // Clean up subscription to prevent memory leaks
+    this.dataSubscription?.unsubscribe();
+  }
+
   /**
-   * Setup the calendar configuration
+   * Listen for data changes and update calendar display
+   * Uses RxJS subscription to react to changes in real-time
    */
-  private setupCalendar() {
+  private subscribeToDataChanges() {
+    this.dataSubscription = this.calendarDataService.data$.subscribe(_dataMap => {
+      // Update calendar styling whenever data changes
+      this.updateCalendarStyling();
+    });
+  }
+
+  /**
+   * Set up FullCalendar with all configuration options
+   * Uses dynamic import to reduce initial bundle size
+   */
+  private async initializeCalendar() {
+    // Import plugin only when needed (lazy loading)
+    const { default: dayGridPlugin } = await import('@fullcalendar/daygrid');
+
+    // Configure all calendar options
     this.calendarOptions = {
-      plugins: [dayGridPlugin],          // Use month view with day grid
-      initialView: 'dayGridMonth',       // Start in month view
+      plugins: [dayGridPlugin],
+      initialView: 'dayGridMonth',        // Show month view by default
+      events: [],                         // No events, just dates
       headerToolbar: {
         left: '',
-        center: 'prev,next today title', // Navigation buttons in center
-        right: ''
+        center: 'prev,next today title',  // Navigation buttons in center
+        right: '',
       },
-      height: 'auto',                    // Calendar adjusts height automatically
-      events: [],                        // No built-in events, we use our own gallery system
-      datesSet: () => {                  // Callback when user changes months (prev/next)
-        // Need delay because calendar needs time to render new month
-        setTimeout(() => {
-          this.updateCalendarDisplay();  // Update visual indicators for new month
-        }, 200);
-      }
+      locale: 'en',                       // English language
+      height: 'auto',                     // Adjust height automatically
+      dayCellClassNames: 'clickable-date', // Add CSS class for styling
+      dayCellDidMount: this.styleDayCell.bind(this),  // Style each day when created
+      datesSet: this.onDatesSet.bind(this)            // Called when month changes
     };
   }
 
   /**
-   * Listen for data changes to update calendar automatically
-   * Uses RxJS Observable pattern for reactive updates
+   * Filter out empty entries and placeholder text to get real content
+   * Returns only gallery items that have actual content (not just placeholders)
    */
-  private subscribeToDataChanges() {
-    // data$ emits whenever calendar data changes anywhere in the app
-    this.dataSubscription = this.calendarDataService.data$.subscribe(() => {
-      this.updateCalendarDisplay();  // Refresh visual indicators when data changes
-    });
+  private getValidItems(items: GalleryItem[]): GalleryItem[] {
+    return items.filter(item => 
+      // Check if item has real text content (not empty or placeholder)
+      (item.text && 
+       item.text.trim() !== '' && 
+       item.text.trim() !== 'You can enter your text for this calendar day here. Describe events, notes or important information.') || 
+      // Check if item has image content
+      (item.image && item.image !== '' && item.image !== null)
+    );
   }
 
   /**
-   * Make calendar dates clickable using event delegation
-   * Event delegation = one listener on parent instead of many on children (better performance)
+   * Called when user navigates between months in calendar
+   * Updates styling for the newly visible month
    */
-  private addDateClickListeners() {
-    const calendarElement = document.querySelector('full-calendar');
-    if (calendarElement) {
-      // Add single click listener to parent calendar element
-      calendarElement.addEventListener('click', (event) => {
-        const target = event.target as HTMLElement;
-        
-        // Find closest date cell - works even if user clicks on text inside the cell
-        // closest() searches up the DOM tree to find matching element
-        const dateCell = target.closest('[data-date]') as HTMLElement;
-        
-        if (dateCell) {
-          // Get date string from HTML data attribute (format: YYYY-MM-DD)
-          const dateStr = dateCell.getAttribute('data-date');
-          if (dateStr) {
-            this.openGalleryForDate(dateStr);
-          }
-        }
-      });
+  private onDatesSet() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Small delay to ensure DOM is updated
+      setTimeout(() => {
+        this.updateCalendarStyling();
+      }, 100);
     }
   }
 
   /**
-   * Add visual indicators (CSS classes) to dates that have content
-   * This shows users which dates have photos/text stored
+   * Style individual day cells when calendar creates them
+   * Adds visual indicators (dots) for dates that have content
    */
-  private updateCalendarDisplay() {
-    // Small delay to ensure DOM updates are complete
-    setTimeout(() => {
-      // Find all date cells in the calendar DOM
-      const dateCells = document.querySelectorAll('[data-date]');
+  private styleDayCell(info: any) {
+    // Convert date object to string format for data service
+    const dateStr = info.date.toISOString().split('T')[0];
+    const hasData = this.calendarDataService.hasDataForDate(dateStr);
+    
+    // Remove existing styling first
+    info.el.classList.remove('has-gallery-entry');
+    info.el.removeAttribute('data-entry-count');
+    
+    // Add styling if date has content
+    if (hasData) {
+      const items = this.calendarDataService.getGalleryData(dateStr);
+      const validItems = this.getValidItems(items);
       
-      // Loop through each date cell to check if it has content
-      dateCells.forEach((cell) => {
-        const htmlCell = cell as HTMLElement;
-        const dateStr = htmlCell.getAttribute('data-date');
+      if (validItems.length > 0) {
+        // Add CSS class for styling (shows dot indicator)
+        info.el.classList.add('has-gallery-entry');
+        // Add data attribute with number of items
+        info.el.setAttribute('data-entry-count', validItems.length.toString());
+      }
+    }
+  }
+
+  /**
+   * Update visual styling for all visible calendar days
+   * Adds dots/indicators to dates that have gallery content
+   */
+  private updateCalendarStyling() {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    setTimeout(() => {
+      // Find all day cells in the currently visible calendar
+      const allDayCells = document.querySelectorAll('.fc-daygrid-day[data-date]');
+      
+      // Loop through each day cell and update its styling
+      allDayCells.forEach((dayCell: Element) => {
+        const htmlElement = dayCell as HTMLElement;
+        const dateStr = htmlElement.getAttribute('data-date');
         
         if (dateStr) {
-          // First remove any existing visual indicator
-          htmlCell.classList.remove('has-gallery-entry');
+          // Clear existing styling first
+          htmlElement.classList.remove('has-gallery-entry');
+          htmlElement.removeAttribute('data-entry-count');
           
-          // Check if this date has any stored data
-          if (this.calendarDataService.hasDataForDate(dateStr)) {
-            // Get all items for this date
+          // Check if this date has any gallery content
+          const hasData = this.calendarDataService.hasDataForDate(dateStr);
+          
+          if (hasData) {
             const items = this.calendarDataService.getGalleryData(dateStr);
+            const validItems = this.getValidItems(items);
             
-            // Filter out empty/placeholder items to count only real content
-            const validItems = this.filterValidItems(items);
-            
-            // If there are valid items, add CSS class for visual styling
+            // Add visual indicator if date has valid content
             if (validItems.length > 0) {
-              htmlCell.classList.add('has-gallery-entry');
+              htmlElement.classList.add('has-gallery-entry');
+              htmlElement.setAttribute('data-entry-count', validItems.length.toString());
             }
           }
         }
       });
-    }, 100);
-  }
-
-  /**
-   * Filter out empty items and placeholder text to count only real content
-   * Placeholder text is the default message shown when no content exists
-   */
-  private filterValidItems(items: GalleryItem[]): GalleryItem[] {
-    return items.filter(item => {
-      // Check if item has meaningful text content
-      const hasText = item.text && 
-                     item.text.trim() !== '' &&  // Not empty string
-                     // Not the placeholder text that appears by default
-                     !item.text.includes('You can enter your text for this calendar day here');
       
-      // Check if item has an image file
-      const hasImage = item.image && item.image !== '';
-      
-      // Item is valid if it has either real text OR an image
-      return hasText || hasImage;
-    });
+    }, 50);
   }
 
   /**
-   * Open gallery for clicked date
-   * This is the main action when user clicks a calendar date
+   * Add click event listeners to all calendar dates
+   * Uses event delegation to handle clicks on dynamically created elements
    */
-  openGalleryForDate(dateStr: string) {
-    this.selectedDate = dateStr;                                    // Store which date was selected
-    this.currentGalleryItems = this.getGalleryItemsForDate(dateStr); // Load content for this date
-    this.showGallery = true;                                        // Show gallery component
-  }
+  private addDateClickListeners() {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
 
-  /**
-   * Alternative method for date selection - used by template buttons
-   */
-  onDateSelected(date: string) {
-    this.selectedDate = date;                    // Set selected date
-    this.currentGalleryItems = this.getGalleryItemsForDate(date);  // Load items
-    this.showGallery = true;                     // Show gallery
-  }
-
-  /**
-   * Handle changes from gallery component
-   * Called via (itemsChanged) event when user adds/edits/deletes content
-   */
-  onGalleryItemsChanged(items: GalleryItem[]) {
-    if (this.selectedDate) {
-      // Update local state immediately for responsive UI
-      this.currentGalleryItems = items;
-      
-      // Save data to service (persistent storage)
-      // Using Observable pattern with subscribe for async operation
-      this.calendarDataService.updateGalleryData(this.selectedDate, items).subscribe({
-        next: (success) => {              // Success callback
-          if (success) {
-            console.log('Data saved successfully');
-            this.updateCalendarDisplay(); // Update visual indicators after save
+    // Find the calendar element
+    const calendarElement = document.querySelector('full-calendar');
+    if (calendarElement) {
+      // Add single event listener using event delegation
+      calendarElement.addEventListener('click', (event: Event) => {
+        const target = event.target as HTMLElement;
+        // Find the closest day cell element
+        const dateCell = target.closest('.fc-daygrid-day[data-date]') as HTMLElement;
+        if (dateCell) {
+          const dateStr = dateCell.getAttribute('data-date');
+          if (dateStr) {
+            this.handleDateClick(dateStr);
           }
-        },
-        error: (error) => {               // Error callback
-          console.error('Error saving data:', error);
         }
       });
     }
   }
 
   /**
-   * Get gallery items for specific date
-   * Returns array with all photos and text for the given date
+   * Handle when user clicks on a calendar date
+   * Resets and reopens gallery with content for the selected date
+   */
+  handleDateClick(dateStr: string) {
+    // Force complete reset of gallery display
+    this.showGallery = false;
+    this.selectedDate = dateStr;
+    this.currentGalleryItems = this.getGalleryItemsForDate(dateStr);
+    
+    // Show gallery again after short pause to ensure clean reload
+    setTimeout(() => {
+      this.showGallery = true;
+    }, 50);
+  }
+
+  /**
+   * Alternative method for opening gallery for specific date
+   * Used by template when reopening gallery from info card
+   */
+  onDateSelected(date: string) {
+    this.selectedDate = date;
+    this.currentGalleryItems = this.getGalleryItemsForDate(date);
+    this.showGallery = true;
+  }
+
+  /**
+   * Handle changes from gallery component and save to service
+   * Called whenever user adds/edits/deletes gallery items
+   */
+  onGalleryItemsChanged(items: GalleryItem[]): void {
+    if (this.selectedDate) {
+      // Update local data immediately for responsive UI
+      this.currentGalleryItems = items;
+      
+      // Save changes to service (and eventually to server)
+      this.calendarDataService.updateGalleryData(this.selectedDate, items)
+        .subscribe({
+          next: (success) => {
+            if (success) {
+              // Update calendar dots after successful save
+              setTimeout(() => {
+                this.updateCalendarStyling();
+              }, 100);
+            }
+          },
+          error: (error) => {
+            // Error handling could be added here
+          }
+        });
+    }
+  }
+
+  /**
+   * Get gallery items for specific date with proper filtering
+   * Returns only items with actual content (not empty placeholders)
    */
   getGalleryItemsForDate(date: string): GalleryItem[] {
     const items = this.calendarDataService.getGalleryData(date);
     
-    // Ensure each item has photos array - defensive programming
-    // Some items might not have photos property, so we add empty array as fallback
+    // Only filter in browser to avoid server-side rendering issues
+    if (isPlatformBrowser(this.platformId)) {
+      const validItems = this.getValidItems(items);
+      return validItems.map(item => ({
+        ...item,
+        photos: item.photos || []  // Ensure photos array exists
+      }));
+    }
+    
+    // Fallback for server-side rendering (return all items)
     return items.map(item => ({
-      ...item,                           // Keep all existing properties
-      photos: item.photos || []          // Add empty photos array if missing
+      ...item,
+      photos: item.photos || []
     }));
   }
 
   /**
-   * Close the gallery and reset state
+   * Close gallery panel and reset all state
+   * Hides gallery and clears selected date
    */
-  closeGallery() {
-    this.showGallery = false;            // Hide gallery component
-    this.selectedDate = '';              // Clear selected date
-    this.currentGalleryItems = [];       // Clear items to free memory
+  closeGallery(): void {
+    this.showGallery = false;
+    this.selectedDate = undefined;
+    this.currentGalleryItems = [];
   }
 
   /**
-   * Check if date has gallery items - used by template
+   * Check if specific date has any gallery content
+   * Used by template to show info cards for dates with content
    */
   hasGalleryItems(date: string): boolean {
     return this.calendarDataService.hasDataForDate(date);
