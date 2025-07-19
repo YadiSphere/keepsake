@@ -3,19 +3,21 @@
  * ApiService - HTTP Communication Service
  * ============================================================================
  * 
- * Handles all HTTP requests to the backend server.
- * Manages authentication headers with JWT tokens.
- * Provides methods for gallery operations (CRUD).
- * Handles photo uploads with FormData.
- * Converts server responses to frontend models.
+ * This is our "phone line" to the backend server. Handles everything:
+ * - Upload and download photos
+ * - Create, edit, delete diary entries
+ * - Send JWT token with each request
+ * - Convert server responses to frontend format
+ * - Handle errors when things go wrong
  * 
  * Needs: HttpClient, AuthService for token management
  */
 
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';  // Angular HTTP client
-import { Observable, throwError } from 'rxjs';  // RxJS for reactive programming
-import { map, catchError } from 'rxjs/operators';  // RxJS operators for data transformation
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 import { 
   ApiResponse, 
   GalleryItem, 
@@ -23,219 +25,293 @@ import {
   CreateEntryRequest,
   UpdateEntryRequest,
   AddPhotoResponse
-} from '../models/gallery.models';  // Type definitions for API responses
-import { AuthService } from './auth.service';  // Service for authentication token management
+} from '../models/gallery.models';
+import { AuthService } from './auth.service';
 
 @Injectable({
-  providedIn: 'root'  // Available throughout the entire app
+  providedIn: 'root'
 })
 export class ApiService {
-  // Base URL for all API requests to backend server
+  // Hardcoded for now - normally would come from environment file
   private apiUrl = 'http://localhost:3000/api';
 
-  // Constructor - gets services we need through dependency injection
   constructor(
-    private http: HttpClient,    // Angular HTTP client for making requests
-    private authService: AuthService  // Service to get authentication tokens
-  ) {}
+    private http: HttpClient,        // Angular's HTTP client for all requests
+    private authService: AuthService // Need this to get JWT token
+  ) {
+    this.logDebug('API Service initialized', { apiUrl: this.apiUrl });
+  }
 
   /**
-   * Get headers with authentication token for API requests
-   * Creates HTTP headers with JWT token for authenticated requests
+   * Creates HTTP headers with JWT token if user is logged in
+   * Gets called before every request to include auth token
    */
   private getAuthHeaders(): { headers: HttpHeaders } {
-    // Get current authentication token from auth service
+    // Get token from auth service (might be undefined if not logged in)
     const token = this.authService.getToken();
     
-    // Create headers with Content-Type and optional Authorization
+    // Create standard headers
     const headers = new HttpHeaders({
-      'Content-Type': 'application/json',  // Tell server we're sending JSON
-      ...(token && { 'Authorization': `Bearer ${token}` })  // Add token if available
+      'Content-Type': 'application/json',
+      // Only add Authorization header if we have a token
+      ...(token && { 'Authorization': `Bearer ${token}` })
     });
 
     return { headers };
   }
 
   /**
-   * Get all dates that have gallery data
-   * Makes GET request to server to fetch list of dates with content
    * GET /api/gallery/dates
+   * Gets all dates where user has entries
+   * Used by calendar to show dots on days with content
    */
   getAllDatesWithData(): Observable<string[]> {
+    this.logDebug('API: Getting all dates with data');
+    
     return this.http.get<ApiResponse<string[]>>(
-      `${this.apiUrl}/gallery/dates`,  // Build full URL for request
-      this.getAuthHeaders()            // Include authentication headers
+      `${this.apiUrl}/gallery/dates`,
+      this.getAuthHeaders()  // Send JWT token along
     ).pipe(
+      // Convert server response to frontend format
       map(response => {
-        // Extract data array from server response, or empty array if none
-        return response.data || [];
+        this.logDebug('API: getAllDatesWithData success', { 
+          count: response.data?.length || 0 
+        });
+        // response.data contains array like ["2024-01-15", "2024-01-16"]
+        return response.data || [];  // Return empty array if undefined
       }),
-      catchError(error => this.handleError('getAllDatesWithData', error))  // Handle any errors
+      // Handle errors
+      catchError(error => this.handleError('getAllDatesWithData', error))
     );
   }
 
   /**
-   * Get gallery items for a specific date
-   * Makes GET request to fetch all gallery entries for given date
    * GET /api/gallery/date/:date
+   * Gets all entries for a specific date
+   * Date format: "YYYY-MM-DD" like "2024-01-15"
    */
   getGalleryByDate(date: string): Observable<GalleryByDateResponse> {
+    this.logDebug('API: Getting gallery for date', { date });
+    
     return this.http.get<ApiResponse<GalleryByDateResponse>>(
-      `${this.apiUrl}/gallery/date/${date}`,  // Build URL with date parameter
-      this.getAuthHeaders()                   // Include authentication headers
+      `${this.apiUrl}/gallery/date/${date}`,  // URL with date in it
+      this.getAuthHeaders()
     ).pipe(
       map(response => {
-        // Extract data from response or create default empty response
+        // If server returns nothing, create default structure
         const data = response.data || { date, items: [], count: 0 };
+        this.logDebug('API: getGalleryByDate success', { 
+          date, 
+          itemCount: data.count 
+        });
         return data;
       }),
-      catchError(error => this.handleError('getGalleryByDate', error))  // Handle any errors
+      catchError(error => this.handleError('getGalleryByDate', error))
     );
   }
 
   /**
-   * Create new gallery entry for a date
-   * Makes POST request to server with entry data (text and optional image)
    * POST /api/gallery/date/:date
+   * Creates new diary entry for a date
+   * Request can contain text and/or image
    */
   createEntry(date: string, request: CreateEntryRequest): Observable<GalleryItem> {
+    this.logDebug('API: Creating entry', { 
+      date, 
+      hasText: !!request.text,    // !! converts to boolean
+      hasImage: !!request.image 
+    });
+    
     return this.http.post<ApiResponse<GalleryItem>>(
-      `${this.apiUrl}/gallery/date/${date}`,  // Build URL with date parameter
-      request,                                // Send request body with entry data
-      this.getAuthHeaders()                   // Include authentication headers
+      `${this.apiUrl}/gallery/date/${date}`,  // POST to /api/gallery/date/2024-01-15
+      request,  // Body with text and/or image
+      this.getAuthHeaders()
     ).pipe(
       map(response => {
-        // Extract created gallery item from server response
-        return response.data!;
+        this.logDebug('API: createEntry success', { 
+          date, 
+          entryId: response.data?.id  // Server returns the new entry with ID
+        });
+        return response.data!;  // ! tells TypeScript that data is not undefined
       }),
-      catchError(error => this.handleError('createEntry', error))  // Handle any errors
+      catchError(error => this.handleError('createEntry', error))
     );
   }
 
   /**
-   * Update existing gallery entry
-   * Makes PUT request to server with updated entry data
    * PUT /api/gallery/entry/:id
+   * Updates existing entry
+   * Can change text - photos are handled separately
    */
   updateEntry(id: string, request: UpdateEntryRequest): Observable<GalleryItem> {
+    this.logDebug('API: Updating entry', { id });
+    
     return this.http.put<ApiResponse<GalleryItem>>(
-      `${this.apiUrl}/gallery/entry/${id}`,  // Build URL with entry ID
-      request,                               // Send request body with updated data
-      this.getAuthHeaders()                  // Include authentication headers
+      `${this.apiUrl}/gallery/entry/${id}`,  // PUT to /api/gallery/entry/123abc
+      request,  // New text content
+      this.getAuthHeaders()
     ).pipe(
       map(response => {
-        // Extract updated gallery item from server response
-        return response.data!;
+        this.logDebug('API: updateEntry success', { id });
+        return response.data!;  // Return updated entry
       }),
-      catchError(error => this.handleError('updateEntry', error))  // Handle any errors
+      catchError(error => this.handleError('updateEntry', error))
     );
   }
 
   /**
-   * Delete gallery entry by ID
-   * Makes DELETE request to server to remove entry permanently
    * DELETE /api/gallery/entry/:id
+   * Deletes an entry completely
+   * All photos get deleted too
    */
   deleteEntry(id: string): Observable<void> {
+    this.logDebug('API: Deleting entry', { id });
+    
     return this.http.delete<ApiResponse<void>>(
-      `${this.apiUrl}/gallery/entry/${id}`,  // Build URL with entry ID
-      this.getAuthHeaders()                  // Include authentication headers
+      `${this.apiUrl}/gallery/entry/${id}`,
+      this.getAuthHeaders()
     ).pipe(
       map(() => {
-        // Return void for successful deletion
-        return void 0;
+        this.logDebug('API: deleteEntry success', { id });
+        return void 0;  // Return nothing for delete
       }),
-      catchError(error => this.handleError('deleteEntry', error))  // Handle any errors
+      catchError(error => this.handleError('deleteEntry', error))
     );
   }
 
   /**
-   * Upload photo to existing gallery entry
-   * Makes POST request with FormData containing image file and optional caption
    * POST /api/gallery/entry/:entryId/photo
+   * Adds photo to existing entry
+   * Uses FormData because we're uploading a file
    */
   addPhoto(entryId: string, file: File, caption?: string): Observable<AddPhotoResponse> {
-    // Create FormData object for file upload
+    this.logDebug('API: Adding photo', { 
+      entryId, 
+      fileName: file.name, 
+      fileSize: file.size,
+      url: `${this.apiUrl}/gallery/entry/${entryId}/photo`
+    });
+    
+    // Create FormData for file upload
     const formData = new FormData();
-    formData.append('image', file);  // Backend expects 'image' field name
+    formData.append('image', file);  // The actual file
     if (caption) {
-      formData.append('caption', caption);  // Optional caption for the photo
+      formData.append('caption', caption);  // Optional caption
     }
 
-    // Create headers with auth token (don't set Content-Type for FormData)
+    // Special headers for file upload - don't set Content-Type!
+    // Browser sets it automatically with boundary for multipart/form-data
     const token = this.authService.getToken();
     const headers = new HttpHeaders({
-      ...(token && { 'Authorization': `Bearer ${token}` })  // Add token if available
+      ...(token && { 'Authorization': `Bearer ${token}` })
+      // Important: NO Content-Type here!
     });
 
     return this.http.post<{success: boolean, data: AddPhotoResponse, message: string}>(
-      `${this.apiUrl}/gallery/entry/${entryId}/photo`,  // Build URL with entry ID
-      formData,    // Send FormData with file
-      { headers }  // Use special headers for file upload
+      `${this.apiUrl}/gallery/entry/${entryId}/photo`, 
+      formData,  // Send the FormData with file
+      { headers }
     ).pipe(
       map(response => {
-        // Check if upload was successful
+        this.logDebug('API: addPhoto success', { 
+          entryId, 
+          photoId: response.data?.id,
+          imageUrl: response.data?.imageUrl
+        });
+        
+        // Check if upload actually worked
         if (!response.success || !response.data) {
           throw new Error(response.message || 'Photo upload failed');
         }
         
-        // Return photo data from server response
         return response.data;
       }),
-      catchError(error => this.handleError('addPhoto', error))  // Handle any errors
+      catchError(error => this.handleError('addPhoto', error))
     );
   }
 
   /**
-   * Convert relative image URLs to full URLs for browser display
-   * Handles different URL formats from server and converts them to displayable URLs
+   * Converts relative image URLs to full URLs
+   * Server sends "/uploads/photo123.jpg" → we need "http://localhost:3000/uploads/photo123.jpg"
    */
   getFullImageUrl(imageUrl: string): string {
-    // Return empty string if no URL provided
     if (!imageUrl) {
-      return '';
+      return '';  // No URL = empty string
     }
     
-    // Already a full URL - return unchanged
+    // Already full URL? Just return it
     if (imageUrl.startsWith('http')) {
       return imageUrl; 
     }
     
-    // Base64 encoded image - return unchanged
+    // Base64 data URL? Return as is
     if (imageUrl.startsWith('data:')) {
       return imageUrl;
     }
     
-    // Convert relative path to full URL by adding server base URL
+    // Build full URL from relative path
     const baseUrl = 'http://localhost:3000';
     const fullUrl = `${baseUrl}${imageUrl}`;
+    
+    // Debug log to check URL building
+    console.log('[API] URL Generation (FIXED):', {
+      environment_apiUrl: environment.apiUrl,
+      baseUrl_hardcoded: baseUrl,
+      imageUrl: imageUrl,
+      finalUrl: fullUrl
+    });
     
     return fullUrl;
   }
 
   /**
-   * Handle HTTP errors and convert to user-friendly messages
-   * Processes different types of HTTP errors and creates meaningful error messages
+   * Get API URL for debugging
+   */
+  getApiUrl(): string {
+    return this.apiUrl;
+  }
+
+  /**
+   * Handle HTTP errors in a nice way
+   * Converts technical errors to user-friendly messages
    */
   private handleError(operation: string, error: HttpErrorResponse) {
     let errorMessage = 'An unknown error occurred';
     
-    // Check if error is from client side (network issues, etc.)
+    // Client-side error (network issues, etc)
     if (error.error instanceof ErrorEvent) {
-      // Client-side error (network problem, etc.)
       errorMessage = `Client error in ${operation}: ${error.error.message}`;
     } else {
-      // Server-side error (API returned an error)
+      // Server-side error
       if (error.error && error.error.message) {
-        // Use server's error message if available
-        errorMessage = error.error.message;
+        errorMessage = error.error.message;  // Use server's error message
       } else {
-        // Fallback to HTTP status and message
         errorMessage = `Server error in ${operation}: ${error.status} ${error.message}`;
       }
     }
     
-    // Return RxJS error observable for component to handle
+    // Log error details for debugging
+    this.logDebug('API Error', { 
+      operation, 
+      errorMessage, 
+      status: error.status,
+      url: error.url 
+    });
+    
+    // Return error as Observable that components can catch
     return throwError(() => new Error(errorMessage));
+  }
+
+  /**
+   * Debug logging - only shows in development mode
+   */
+  private logDebug(message: string, data?: any) {
+    if (environment.debugMode) {
+      if (data !== undefined) {
+        console.log(`[API] ${message}`, data);
+      } else {
+        console.log(`[API] ${message}`);
+      }
+    }
   }
 }
