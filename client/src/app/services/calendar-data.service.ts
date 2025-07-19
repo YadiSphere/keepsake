@@ -1,3 +1,17 @@
+/**
+ * ===========================================================================
+ * CalendarDataService - Data Management Service for Calendar Gallery
+ * ============================================================================
+ * 
+ * Manages all gallery data (photos and text) for calendar dates.
+ * Loads data from server when app starts.
+ * Saves changes to server when user edits gallery items.
+ * Keeps local cache in memory for fast access.
+ * Notifies components when data changes.
+ * 
+ * Needs: ApiService for server communication
+ */
+
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, forkJoin, of } from 'rxjs';
@@ -5,13 +19,11 @@ import { map, switchMap, catchError, tap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { GalleryItem, GalleryPhoto, CreateEntryRequest } from '../models/gallery.models';
 
-/**
- * Service that manages calendar gallery data via HTTP backend
- */
 @Injectable({
   providedIn: 'root'
 })
 export class CalendarDataService {
+  
   // Internal storage: Maps date strings to arrays of gallery items
   private galleryDataMap = new Map<string, GalleryItem[]>();
   
@@ -25,41 +37,40 @@ export class CalendarDataService {
     private apiService: ApiService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
-  
-    // Load existing data from HTTP backend when service starts
-    this.logDebug('CalendarDataService initialized with HTTP backend');
-    this.loadFromServer();
+    // Load existing data from server when service starts (only in browser)
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadFromServer();
+    }
   }
 
   /**
    * Updates gallery data for a specific date
-   * @param date - Date string in format 'YYYY-MM-DD'
-   * @param items - Array of gallery items for that date
-   * @returns Observable<boolean> - Success status
+   * Deletes all existing items first, then creates new ones to keep server in sync
    */
   updateGalleryData(date: string, items: GalleryItem[]): Observable<boolean> {
-    this.logDebug('Starting update', { date, itemCount: items.length });
-    
     return new Observable(observer => {
-      // Step 1: Get existing entries
+      // Step 1: Get existing entries from server
       this.apiService.getGalleryByDate(date).pipe(
         switchMap(response => {
+          // Extract items from server response
           const existingItems = response['data']?.items || response.items || [];
           
-          // Step 2: Delete existing entries
+          // Step 2: Delete existing entries if any exist
           if (existingItems && existingItems.length > 0) {
             console.log(`Deleting ${existingItems.length} existing entries for ${date}`);
             
+            // Create delete request for each existing item
             const deleteRequests = existingItems.map((item: { id: string; }) => 
               this.apiService.deleteEntry(item.id).pipe(
                 tap(() => console.log(` Deleted entry ${item.id}`)),
                 catchError(error => {
                   console.error(`Failed to delete entry ${item.id}:`, error);
-                  throw error;
+                  throw error;  // Stop operation if delete fails (fail fast)
                 })
               )
             );
             
+            // Wait for all delete operations to complete
             return forkJoin(deleteRequests);
           } else {
             console.log(`No existing entries to delete for ${date}`);
@@ -74,6 +85,7 @@ export class CalendarDataService {
           }
           
           console.log(`Creating ${items.length} new entries for ${date}`);
+          // Create request object for each new item
           const createRequests = items.map(item => {
             const request: CreateEntryRequest = {
               text: item.text,
@@ -82,19 +94,23 @@ export class CalendarDataService {
             return this.apiService.createEntry(date, request);
           });
           
+          // Wait for all create operations to complete
           return forkJoin(createRequests);
         })
       ).subscribe({
+        // Success case: all operations completed
         next: (createdItems) => {
           console.log(`Successfully updated ${date} with ${createdItems.length} items`);
           
-          // Update local cache and notify subscribers
+          // Update local cache with new data
           this.galleryDataMap.set(date, createdItems);
+          // Notify all subscribers that data has changed
           this.dataSubject.next(new Map(this.galleryDataMap));
           
           observer.next(true);
           observer.complete();
         },
+        // Error case: something went wrong
         error: (error) => {
           console.error(`Failed to update ${date}:`, error);
           observer.error(error);
@@ -104,9 +120,7 @@ export class CalendarDataService {
   }
 
   /**
-   * Gets gallery data for a specific date
-   * @param date - Date string in format 'YYYY-MM-DD'
-   * @returns Array of gallery items, or empty array if no data exists
+   * Gets gallery data for a specific date from local cache
    */
   getGalleryData(date: string): GalleryItem[] {
     return this.galleryDataMap.get(date) || [];
@@ -114,45 +128,42 @@ export class CalendarDataService {
 
   /**
    * Checks if a date has any meaningful gallery data
-   * @param date - Date string to check
-   * @returns true if date has items with content (text or image)
    */
   hasDataForDate(date: string): boolean {
     const items = this.galleryDataMap.get(date);
     return items !== undefined && items.length > 0 && 
            items.some(item => 
+             // Check if item has real text content (not empty or placeholder)
              (item.text && item.text.trim() !== '' && 
               item.text.trim() !== 'You can enter your text for this calendar day here. Describe events, notes or important information.') || 
+             // Check if item has image content
              (item.image && item.image !== '' && item.image !== null)
            );
   }
 
   /**
    * Gets all dates that have gallery data
-   * @returns Array of date strings that contain gallery items
    */
   getAllDatesWithData(): string[] {
     return Array.from(this.galleryDataMap.keys()).filter(date => this.hasDataForDate(date));
   }
 
   /**
-   * Loads data from HTTP backend
+   * Loads initial data from server when service starts
    */
   private loadFromServer(): void {
-    this.logDebug('Loading data from server...');
-    
+    // Get list of all dates that have gallery data
     this.apiService.getAllDatesWithData().subscribe({
+      // Success case: got list of dates
       next: (dates) => {
-        this.logDebug('Loaded dates from server', { dates, count: dates.length });
         if (dates.length > 0) {
           this.loadGalleryDataForDates(dates);
         } else {
-          this.logDebug('No dates found on server');
           this.dataSubject.next(new Map());
         }
       },
-      error: (error) => {
-        this.logDebug('Error loading dates from server', { error: error.message });
+      // Error case: couldn't get dates list
+      error: (_error) => {
         // Fallback to empty state - app continues to work
         this.dataSubject.next(new Map());
       }
@@ -161,25 +172,24 @@ export class CalendarDataService {
 
   /**
    * Loads gallery data for multiple dates from server
-   * @param dates Array of date strings to load
    */
   private loadGalleryDataForDates(dates: string[]): void {
-    this.logDebug('Loading gallery data for dates', { dates });
-    
+    // Create request for each date
     const requests = dates.map(date => 
       this.apiService.getGalleryByDate(date).pipe(
         map(response => ({ 
           date, 
           items: this.convertBackendItemsToFrontendFormat(response.items)
         })),
-        catchError(error => {
-          this.logDebug('Error loading data for specific date', { date, error: error.message });
+        catchError(_error => {
           return of({ date, items: [] });
         })
       )
     );
 
+    // Wait for all requests to complete
     forkJoin(requests).subscribe({
+      // Success case: got data for all dates
       next: (results) => {
         // Rebuild the gallery data map from server response
         this.galleryDataMap.clear();
@@ -192,16 +202,11 @@ export class CalendarDataService {
           }
         });
         
-        this.logDebug('Successfully loaded gallery data from server', { 
-          datesCount: this.galleryDataMap.size,
-          totalItems
-        });
-        
         // Notify subscribers that data is loaded
         this.dataSubject.next(new Map(this.galleryDataMap));
       },
-      error: (error) => {
-        this.logDebug('Error loading gallery data from server', { error: error.message });
+      // Error case: couldn't load gallery data
+      error: (_error) => {
         this.dataSubject.next(new Map());
       }
     });
@@ -213,30 +218,25 @@ export class CalendarDataService {
   private convertBackendItemsToFrontendFormat(items: GalleryItem[]): GalleryItem[] {
     return items.map(item => ({
       ...item,
-      image: item.image || null, // Ensure null instead of undefined
+      image: item.image || null,
       photos: item.photos || []
     }));
   }
 
   /**
    * Upload photo to existing gallery item
-   * @param date Date of the gallery item
-   * @param itemId Gallery item ID
-   * @param file Image file to upload
-   * @returns Observable<boolean> Success status
    */
   uploadPhoto(date: string, itemId: string, file: File): Observable<boolean> {
-    this.logDebug('Uploading photo', { date, itemId, fileName: file.name });
-    
     return this.apiService.addPhoto(itemId, file).pipe(
       map(photoResponse => {
-        // Update local state
+        // Update local state after successful upload
         const items = this.galleryDataMap.get(date) || [];
         const item = items.find(i => i.id === itemId);
         
         if (item) {
           if (!item.photos) item.photos = [];
           
+          // Create photo object from server response
           const newPhoto: GalleryPhoto = {
             id: photoResponse.id,
             imageUrl: photoResponse.imageUrl
@@ -244,7 +244,7 @@ export class CalendarDataService {
           
           item.photos.push(newPhoto);
           
-          // Set as main image if first photo
+          // Set as main image if this is the first photo
           if (!item.image) {
             item.image = photoResponse.imageUrl;
           }
@@ -252,14 +252,11 @@ export class CalendarDataService {
           // Update the map and notify subscribers
           this.galleryDataMap.set(date, items);
           this.dataSubject.next(new Map(this.galleryDataMap));
-          
-          this.logDebug('Photo uploaded successfully', { date, itemId, photoId: photoResponse.id });
         }
         
         return true;
       }),
       catchError(error => {
-        this.logDebug('Error uploading photo', { date, itemId, error: error.message });
         throw error;
       })
     );
@@ -269,43 +266,13 @@ export class CalendarDataService {
    * Force refresh data from server
    */
   refreshFromServer(): Observable<boolean> {
-    this.logDebug('Forcing refresh from server');
     return new Observable(observer => {
       this.loadFromServer();
-      // Simple success indicator
+      // Simple success indicator after short delay
       setTimeout(() => {
         observer.next(true);
         observer.complete();
       }, 1000);
     });
-  }
-
-  /**
-   * Debug current service state
-   */
-  debugCurrentState(): void {
-    console.log('=== CALENDAR DATA SERVICE DEBUG ===');
-    console.log('Gallery Data Map:', Object.fromEntries(this.galleryDataMap));
-    console.log('Dates with data:', this.getAllDatesWithData());
-    console.log('Total items:', Array.from(this.galleryDataMap.values()).reduce((sum, items) => sum + items.length, 0));
-  }
-
-  /**
-   * Debug logging (only in development mode)
-   */
-  private logDebug(message: string, data?: any) {
-    // SSR-safe debug check
-    const isDebugMode = isPlatformBrowser(this.platformId) && 
-                       (window.location.hostname === 'localhost' || 
-                        window.location.hostname.includes('127.0.0.1') ||
-                        window.location.port === '4200');
-    
-    if (isDebugMode) {
-      if (data !== undefined) {
-        console.log(`[CalendarDataService] ${message}`, data);
-      } else {
-        console.log(`[CalendarDataService] ${message}`);
-      }
-    }
   }
 }
