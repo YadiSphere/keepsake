@@ -196,17 +196,16 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 
 ### About Section
 *App information and features*
-![image]()
-![Screenshot 2025-07-21 181755](https://github.com/user-attachments/assets/ca69c90a-7da1-40b3-b496-f328ce93cc6d)
+![image](https://github.com/user-attachments/assets/ca69c90a-7da1-40b3-b496-f328ce93cc6d)
 
 
 ### Delete Account Modal
 *Double confirmation for account deletion*
 *1.*
-![image](<img width="2734" height="1472" alt="2" src="https://github.com/user-attachments/assets/4527980b-e8ab-470e-b2e2-d40468aebc00" />)
+![image](https://github.com/user-attachments/assets/4527980b-e8ab-470e-b2e2-d40468aebc00")
 
 *2.*
-![immage](<img width="2716" height="1454" alt="4" src="https://github.com/user-attachments/assets/f2dca471-d616-4bc2-a591-69d5ae38767c" />)
+![immage](https://github.com/user-attachments/assets/f2dca471-d616-4bc2-a591-69d5ae38767c")
 
 
 
