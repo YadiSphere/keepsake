@@ -202,11 +202,9 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 ### Delete Account Modal
 *Double confirmation for account deletion*
 
-*1.*
 ![image](https://github.com/user-attachments/assets/4527980b-e8ab-470e-b2e2-d40468aebc00)
 
-*2.*
-![immage](https://github.com/user-attachments/assets/f2dca471-d616-4bc2-a591-69d5ae38767c)
+![image](https://github.com/user-attachments/assets/f2dca471-d616-4bc2-a591-69d5ae38767c)
 
 
 
