@@ -194,7 +194,7 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 ![image](https://github.com/user-attachments/assets/40c5773e-4bd5-4472-85b4-9ec135beb9b4)
 
 
-<<<<<<< Updated upstream
+
 ### About Section
 *App information and features*
 ![image](https://github.com/user-attachments/assets/ca69c90a-7da1-40b3-b496-f328ce93cc6d)
