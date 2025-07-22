@@ -5,7 +5,8 @@ dotenv.config(); // loads .env
 
 import express from 'express';
 import mongoose from 'mongoose';
-import Entry from './models/entry.models.js';
+
+
 // Import tools needed to work with file paths
 import cors from 'cors'; //frontend communication
 import path from 'path';
@@ -15,6 +16,7 @@ import { fileURLToPath } from 'url';
 import userRoutes from './routes/user.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import galleryRoutes from './routes/gallery.routes.js';
+
 
 // ES Module __dirname equivalent (Making own __dirname because ES modules don't have it automatically)
 
