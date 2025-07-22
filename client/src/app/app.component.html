@@ -1,4 +1,4 @@
-<!-- Zeige komplettes Layout, wenn NICHT login/register -->
+<!-- Displays full Layout, if  NOT login/register -->
 <ng-container *ngIf="showLayout(); else authLayout">
   <app-navbar></app-navbar>
 
@@ -7,7 +7,7 @@
   <app-footer></app-footer>
 </ng-container>
 
-<!-- Zeige NUR den RouterOutlet für /login oder /register -->
+<!-- Displays RouterOutlet for /login or /register -->
 <ng-template #authLayout>
   <router-outlet></router-outlet>
 </ng-template>

@@ -24,6 +24,7 @@ import { isPlatformBrowser } from '@angular/common';  // Check if running in bro
 export class AuthService {
   // Base URL for all authentication API requests
   private apiUrl = 'http://localhost:3000/api/auth';
+  calendarDataService: any;
 
   // Constructor - gets services we need through dependency injection
   constructor(
@@ -67,16 +68,18 @@ export class AuthService {
   }
 
   /**
-   * Logout user and clear stored authentication data
-   * Removes token and user data from localStorage
-   */
-  logout(): void {
-    // Only access localStorage in browser environment
-    if (this.isBrowser()) {
-      localStorage.removeItem('token');  // Remove authentication token
-      localStorage.removeItem('user');   // Remove stored user data
-    }
+ * Logout user and clear all data
+ * Removes token, user info and gallery data
+ */
+logout(): void {
+  // Only use localStorage in browser
+  if (this.isBrowser()) {
+    localStorage.removeItem('token');  // Remove login token
+    localStorage.removeItem('user');   // Remove user info
   }
+}
+
+
 
   /**
    * Check if user is currently logged in

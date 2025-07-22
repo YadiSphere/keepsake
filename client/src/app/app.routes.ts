@@ -24,6 +24,6 @@ export const routes: Routes = [ // export const routes
     canActivate: [authGuard]
   },
 
-  
-  { path: '**', redirectTo: '/myCalendar' }
+  //Wildcard route: catches errors
+  { path: '**', redirectTo: '/myCalendar' } 
 ];
