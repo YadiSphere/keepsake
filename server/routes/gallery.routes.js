@@ -26,4 +26,5 @@ router.delete('/entry/:id', authMiddleware, GalleryController.deleteEntry);
 // POST /api/gallery/entry/:entryId/photo - uploads photo to gallery entry (protected)
 router.post('/entry/:entryId/photo', authMiddleware, upload.single('image'), GalleryController.addPhoto);
 
+
 export default router;

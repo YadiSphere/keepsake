@@ -1,6 +1,8 @@
 import dotenv from 'dotenv';
 dotenv.config(); // loads .env 
 
+// Remove debug routes for production security 
+
 import express from 'express';
 import mongoose from 'mongoose';
 import Entry from './models/entry.models.js';
@@ -48,69 +50,6 @@ const app = express();
 app.use(cors()); // allows frontend access
 app.use(express.json({ limit: '10mb' })); //for Base64 images
 app.use(express.urlencoded({ extended: true }));
-
-// Debug routes - only in development
-if (process.env.NODE_ENV === 'development') {
-  app.get('/api/debug/db/:date', async (req, res) => {
-    try {
-      const { date } = req.params;
-      
-      
-      const entries = await Entry.find({ travelDate: date }); 
-      console.log(`DEBUG DB for ${date}:`, entries.length, 'entries found');
-      
-      res.json({
-        success: true,
-        date: date,
-        count: entries.length,
-        entries: entries.map(entry => ({
-          id: entry._id || entry.id,
-          date: entry.travelDate, 
-          text: entry.textContent?.substring(0, 50) + '...' || 'No text', 
-          user: entry.user,
-          createdAt: entry.createdAt || 'unknown'
-        }))
-      });
-    } catch (error) {
-      console.error('DEBUG DB Error:', error);
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  // show all data
-  app.get('/api/debug/all', async (req, res) => {
-    try {
-      const allEntries = await Entry.find({}).populate('user', 'username email');
-      const grouped = {};
-      
-      allEntries.forEach(entry => {
-        const date = entry.travelDate; 
-        if (!grouped[date]) grouped[date] = [];
-        grouped[date].push(entry);
-      });
-      
-      console.log('DEBUG ALL ENTRIES:', Object.keys(grouped).length, 'dates');
-      
-      res.json({
-        success: true,
-        totalEntries: allEntries.length,
-        dateCount: Object.keys(grouped).length,
-        byDate: Object.keys(grouped).map(date => ({
-          date: date,
-          count: grouped[date].length,
-          entries: grouped[date].map(entry => ({
-            id: entry._id || entry.id,
-            text: entry.textContent?.substring(0, 30) + '...' || 'No text', 
-            user: entry.user?.username || 'Unknown user',
-            createdAt: entry.createdAt
-          }))
-        }))
-      });
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  });
-}
 
 /*Static files for uploaded images
 * this always finds the uploads folder next to server.js file
