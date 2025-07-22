@@ -207,9 +207,6 @@ Full API documentation available at: **[Swagger UI](https://app.swaggerhub.com/a
 
 ![image](https://github.com/user-attachments/assets/f2dca471-d616-4bc2-a591-69d5ae38767c)
 
-=======
->>>>>>> Stashed changes
-
 
 ## 8. Development Tools
 
